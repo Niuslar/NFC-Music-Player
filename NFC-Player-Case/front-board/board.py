@@ -769,11 +769,19 @@ def check_pockets(board):
     return bad
 
 
+# JLCPCB measures a part's rotation from its own library's idea of 0 degrees, which is 180 degrees
+# from KiCad's for these two footprints. Written as KiCad has them, the diodes' stripe and the LEDs'
+# cathode land on the wrong pad in JLCPCB's placement preview (checked on rev 3, bottom view). The
+# resistors do not care which way round they go, and the SOT-23 already agrees.
+JLC_TURN = {"D_SOD-123": 180, "LED_0603_1608Metric": 180}
+
+
 def assembly_files():
     """JLCPCB's BOM and placement (CPL) files for the surface-mount parts, which it places on the back."""
     import csv
 
     placed = [p for p in PARTS if p["lcsc"]]
+    package = {p["ref"]: p["footprint"][1] for p in placed}
     groups = {}
     for p in placed:
         groups.setdefault((p["value"], p["footprint"][1], p["lcsc"]), []).append(p["ref"])
@@ -793,7 +801,8 @@ def assembly_files():
         w = csv.writer(f)
         w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
         for r in sorted(rows, key=lambda r: r["Ref"]):
-            w.writerow([r["Ref"], f'{float(r["PosX"]):.3f}mm', f'{float(r["PosY"]):.3f}mm', "Top" if r["Side"] == "top" else "Bottom", f'{float(r["Rot"]):g}'])
+            rot = (float(r["Rot"]) + JLC_TURN.get(package[r["Ref"]], 0)) % 360
+            w.writerow([r["Ref"], f'{float(r["PosX"]):.3f}mm', f'{float(r["PosY"]):.3f}mm', "Top" if r["Side"] == "top" else "Bottom", f"{rot:g}"])
     print("  ", f"{NAME}-jlc-bom.csv, {NAME}-jlc-cpl.csv ({len(rows)} parts placed by the board maker)")
 
 
