@@ -64,6 +64,7 @@ part("J1", "j1", "2 x 20 straight pin header, plain (no shroud)", {str(p): (c.J1
 for ref, (col1, row) in c.HEADER_HOLES.items():
     title, names, nets, x1, z, value = fb.HEADERS[ref]
     part(ref, "header", f"1 x {len(names)} straight pin header", {str(k + 1): (col1 - k, row) for k in range(len(names))})
+PARTS["J6"]["note"] = "only with the OLED, which takes the screen's place"
 for i, ref in enumerate(("SW1", "SW2", "SW3", "SW4")):
     a = 7 * i  # its legs sit in columns a and a + 2, rows 7 and 10
     # Pins 1 and 2 are wired to diagonally opposite legs, which are always on different contacts,
@@ -130,7 +131,7 @@ def pad(p):
 
 SW = {ref: PARTS[ref]["pins"] for ref in ("SW1", "SW2", "SW3", "SW4")}
 # The wires come in layers, one job and one colour each, fitted in this order: each layer only
-# needs the ones before it, and has its own beep test. A wire is (net, from, to), with "optional"
+# needs the ones before it, and has its own beep test. A wire is (net, from, to), with a tag after it if it is not always needed: "light" (one of the two optional supply lights) or "oled" (only with the OLED)
 # after it for the two supply lights.
 LAYERS = [
     ("ground", "Ground", "#212529", [
@@ -139,12 +140,12 @@ LAYERS = [
         ("GND", SW["SW4"]["2"], (21, 2)),
     ]),
     ("3v3", "3.3 V", "#f08c00", [
-        ("3V3", pad(17), (12, 1)), ("3V3", pad(17), (9, 1)), ("3V3", pad(1), (2, 4)),
-        ("3V3", pad(1), (19, 1), "optional"),
+        ("3V3", pad(17), (12, 1)), ("3V3", pad(17), (9, 1)), ("3V3", pad(1), (2, 4), "oled"),
+        ("3V3", pad(1), (19, 1), "light"),
     ]),
     ("5v", "5 V", "#e03131", [
         ("5V", pad(2), (23, 4)),
-        ("5V", pad(2), (22, 1), "optional"),
+        ("5V", pad(2), (22, 1), "light"),
     ]),
     ("keys", "Keys", "#40c057", [
         ("PREV", pad(7), SW["SW1"]["1"]), ("PLAY", pad(11), SW["SW2"]["1"]), ("NEXT", pad(36), SW["SW3"]["1"]), ("BACK", pad(32), SW["SW4"]["1"]),
@@ -156,19 +157,26 @@ LAYERS = [
         ("SCLK", (16, 1), (6, 1)), ("MOSI", (14, 1), (7, 1)),
         ("LCD_CS", pad(24), (5, 1)), ("LCD_DC", pad(22), (4, 1)), ("LCD_RST", pad(13), (3, 1)), ("LCD_BL", pad(33), (2, 1)),
     ]),
-    ("knob", "Knob", "#15aabf", [
+    ("knob", "Knob", "#f5c518", [
         ("ENC_A", pad(29), (9, 4)), ("ENC_B", pad(31), (7, 4)), ("ENC_SW", pad(37), (6, 4)),
     ]),
     ("power", "Power key", "#a5652e", [
         ("SCL", pad(5), (17, 4)), ("POWER", pad(18), (14, 4)), ("LIGHT", pad(15), (19, 4)), ("LED_K", (21, 4), (11, 4)), ("LED_A", (23, 3), (12, 4)),
     ]),
-    ("oled", "OLED", "#f06595", [
-        ("SCL", (17, 4), (1, 4)), ("SDA", pad(3), (0, 4)),
+    ("oled", "OLED", "#adb5bd", [
+        ("SCL", (17, 4), (1, 4), "oled"), ("SDA", pad(3), (0, 4), "oled"),
     ]),
 ]
+# The colours of a common 10-colour kit of hookup wire, by layer, for the cut list.
+COLOUR_NAMES = {"ground": "Black", "3v3": "Orange", "5v": "Red", "keys": "Green", "nfc": "Purple", "screen": "Blue", "knob": "Yellow", "power": "Brown", "oled": "Grey"}
+STRIP = 3.0  # mm stripped at each end of a wire
+SLACK = 5.0  # mm spare in each wire, so none is tight
+CUT_STEP = 10  # cut lengths round up to this, so they fall into a few sizes
 WIRES = [tuple(w[:3]) for key, title, colour, ws in LAYERS for w in ws]
 WIRE_LAYER = [i for i, (key, title, colour, ws) in enumerate(LAYERS) for w in ws]
-WIRE_OPTIONAL = {n for n, w in enumerate(w for key, title, colour, ws in LAYERS for w in ws) if "optional" in w[3:]}
+WIRE_TAG = {n: w[3] for n, w in enumerate(w for key, title, colour, ws in LAYERS for w in ws) if len(w) > 3}
+TAG_TEXT = {"light": "optional light", "oled": "only with the OLED"}
+WIRE_OPTIONAL = set(WIRE_TAG)  # drawn dashed
 
 
 # ---- checks ------------------------------------------------------------------------------------
@@ -674,11 +682,11 @@ def draw_back(b, stage, level):
             n_ = len(fb.HEADERS[ref][1])
             b.label((col1 - (n_ - 1) / 2, 5.55), f"{ref} {fb.HEADERS[ref][5].lower()}", 1.3)
     if stage == "all":
-        legend(b, "Dots: where each wire goes through the board, beside its pin. White: the corner holes, for the four M2 screws. Dashed: optional.", 0)
+        legend(b, "Dots: where each wire goes through the board, beside its pin. White: the corner holes, for the M2 screws. Dashed: only for the lights or the OLED.", 0)
         colour_key(b)
     elif stage.startswith("wires-"):
         now = STAGES.index(stage) - STAGES.index(f"wires-{LAYERS[0][0]}")
-        legend(b, "Bright: the wires for this step, each between two dots. Faint: those fitted already. Dashed: optional.", 0)
+        legend(b, "Bright: the wires for this step, each between two dots. Faint: those fitted already. Dashed: only for the lights or the OLED.", 0)
         colour_key(b, now)
     elif stage == "parts":
         legend(b, "Each part is drawn between the holes its leads go in. Resistors and diodes stand upright. Dashed: optional (the two supply lights).", 0)
@@ -864,9 +872,31 @@ def and_list(items):
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
+def cut_length(i):
+    """Wire i's length to cut, in mm: its path in the drawings, both stripped ends and a little
+    slack, rounded up to CUT_STEP."""
+    import math
+
+    pts = routes()[i]
+    path = sum(math.dist(p, q) for p, q in zip(pts, pts[1:])) * c.PITCH
+    return int(math.ceil((path + 2 * STRIP + SLACK) / CUT_STEP) * CUT_STEP)
+
+
+def cut_list():
+    """[(colour name, colour, what it is for, pieces, length in mm)], by layer and then length; the
+    optional wires, for the two supply lights, in rows of their own."""
+    out = []
+    for li, (key, title, colour, ws) in enumerate(LAYERS):
+        for tag in (None, "light", "oled"):
+            lengths = sorted(cut_length(i) for i in range(len(WIRES)) if WIRE_LAYER[i] == li and WIRE_TAG.get(i) == tag)
+            for length in sorted(set(lengths)):
+                out.append((COLOUR_NAMES[key], colour, title + (f", {TAG_TEXT[tag]}" if tag and not (key == "oled" and tag == "oled") else "") + (" (only with the OLED)" if key == "oled" else ""), lengths.count(length), length))
+    return out
+
+
 def layer_steps():
     """[(key, title, colour, rows, checks)] for each layer of wires, in building order. A row is
-    (number, signal, from hole, beside, to hole, beside, optional). checks: for each group of pins
+    (number, signal, from hole, beside, to hole, beside, when it is needed if not always, length to cut in mm). checks: for each group of pins
     the wires so far join, the names of those pins, which should all beep to each other."""
     out, n = [], 0
     joined = {}
@@ -882,7 +912,7 @@ def layer_steps():
         for w in ws:
             net, a, b = w[:3]
             n += 1
-            rows.append((n, net, name(a), served(a), name(b), served(b), "optional" in w[3:]))
+            rows.append((n, net, name(a), served(a), name(b), served(b), TAG_TEXT.get(WIRE_TAG.get(n - 1), ""), cut_length(n - 1)))
             joined[root(served(a))] = root(served(b))
             touched += [served(a), served(b)]
         groups = {}
@@ -916,6 +946,8 @@ def link_rows():
         what = "ground bus: one bare wire along the row" if len(hs) > 8 else ", ".join(d for d in (describe_part_only(x) for x in hs) if d)
         if len(hs) <= 8 and any(len(holes_on(l)) > 8 and hs[-1] in holes_on(l) or hs[0] in holes_on(l) and len(holes_on(l)) > 8 for l in LINKS):
             what += " to the ground bus"
+        if any(h in PARTS["J6"]["pins"].values() for h in hs):
+            what += " (only with the OLED)"
         out.append((f"{name(hs[0])} to {name(hs[-1])}", what))
     return out
 

@@ -326,6 +326,16 @@ ELECTRONICS_FILE = HERE.parent / "docs" / "index.html"
 BOARD_MARKS = ("<!-- front-board: written by NFC-Player-Case/guide.py from board.py and case.py -->", "<!-- /front-board -->")
 
 
+def cut_table():
+    """The perfboard's wires by colour and length, to cut and strip before building."""
+    rows = []
+    for name, colour, what, pieces, length in pb.cut_list():
+        swatch = f'<span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:{colour};border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>'
+        rows.append(f"<tr><td>{swatch}{html.escape(name)}</td><td>{html.escape(what)}</td><td class=\"num\">{pieces}</td><td class=\"num\">{length} mm</td></tr>")
+    total = sum(r[3] for r in pb.cut_list())
+    return '<div class="table-wrap"><table><tr><th>Colour</th><th>For</th><th>Pieces</th><th>Length each</th></tr>' + "".join(rows) + f'<tr><td colspan="2"><strong>In all</strong></td><td class="num"><strong>{total}</strong></td><td></td></tr></table></div>'
+
+
 def perfboard_steps():
     """The perfboard's build, one step per picture, from perfboard.py."""
     fab = "../NFC-Player-Case/front-board/fab/"
@@ -340,17 +350,17 @@ def perfboard_steps():
     text = {
         "switches": "Fit the four key switches on the front, legs in rows H and L, and solder them on the back. Their legs need opening out a little to reach the holes. Press each switch fully home, flat and square, since a tilted switch tilts its cap. Their legs are wired corner to corner, so it does not matter which way round a switch goes in.",
         "parts": "Fit the small parts from the back and solder them on the front. The resistors and diodes stand upright, and the transistor's three legs go in a column. Mind the ones that only work one way round: each diode's band at the bottom, the transistor's flat face towards R1, and each LED's long leg (the anode) in the lower hole. R3, D3, R4 and D4 are the two optional supply lights; leave them out if you like.",
-        "headers": "Fit the headers from the back and solder them on the front: the five single-row headers along the bottom, and the plain 40-pin header along the top. Solder one pin, check the header sits flat and square, then do the rest. Then, on the front, trim every lead to 1.5 mm or less, so the joints fit in the openings in the spacer and the key carrier.",
+        "headers": "Fit the headers from the back and solder them on the front: the five single-row headers along the bottom, and the plain 40-pin header along the top. J6 is only for the OLED, which takes the screen's place; leave it out if you use the screen. Solder one pin, check the header sits flat and square, then do the rest. Then, on the front, trim every lead to 1.5 mm or less, so the joints fit in the openings in the spacer and the key carrier.",
         "links": f"Make the bare links on the front, the grey lines in the picture. The ground bus is one bare wire along row C, from C-1 to C-23: solder it at both ends and wherever a link meets it. Then, with the multimeter on its beep setting, check there is no short between 3.3 V, 5 V and ground: J1 pins 1, 2 and 39, in holes {pb.name(pins['1'])}, {pb.name(pins['2'])} and {pb.name(pins['39'])}.",
         "ground": "The ground wires join J1's ground pins, the ground leg of each key switch and the ground bus. Solder the wires to the switches' legs where they come through on the back.",
-        "3v3": "3.3 V runs from J1 pins 17 and 1 to the screen, the NFC reader and the OLED. The dashed wire is for the optional orange light only.",
+        "3v3": "3.3 V runs from J1 pins 17 and 1 to the screen, the NFC reader and the OLED. Two wires are dashed: the one to J6 is only for the OLED, and the one to R3 only for the optional orange light.",
         "5v": "5 V runs from J1 pin 2 to R2, for the power key's light, and to the optional red light (dashed).",
         "keys": "Each key's wire runs from J1 to the other leg of its switch, diagonally across from its ground leg.",
         "nfc": "The NFC reader's four signals, from J1 to J3.",
         "screen": "The screen's six. Its clock (CLK) and data (DIN) carry on from the NFC reader's SCK and MOSI pins, since the two share them; the other four come from J1.",
         "knob": "The knob's three signals, from J1 to J4.",
         "power": "The power key: its wake line through D2, its off line through D1, and its light through R1, Q1 and R2.",
-        "oled": "The OLED's two signals. Its SCL carries on from D2's pad, where the power key's wire from J1 pin 5 already ends.",
+        "oled": "Only if you fit the OLED instead of the screen: its two signals. Its SCL carries on from D2's pad, where the power key's wire from J1 pin 5 already ends; that wire stays even without the OLED, since it also wakes the Pi from the power key.",
     }
     parts_for = {"switches": ("switch",), "parts": ("diode", "resistor", "to92", "led"), "headers": ("header", "j1")}
     layers = {key: (title, colour, rows, checks) for key, title, colour, rows, checks in pb.layer_steps()}
@@ -366,7 +376,7 @@ def perfboard_steps():
             out.append(table(("Holes", "Joins"), pb.link_rows()))
         else:
             title, colour, rows, checks = layers[key]
-            out.append(table(("No.", "Signal", "From hole", "Beside", "To hole", "Beside"), [r[:6] if not r[6] else (r[0], r[1] + " (optional)", *r[2:6]) for r in rows]))
+            out.append(table(("No.", "Signal", "From hole", "Beside", "To hole", "Beside", "Cut"), [(r[0], r[1] + (f" ({r[6]})" if r[6] else ""), *r[2:6], f"{r[7]} mm") for r in rows]))
             out.append("<p><strong>Beep test.</strong> " + html.escape("; ".join(pb.and_list(t) for t in checks)) + ".</p>")
     out.append(f'<h4 id="perfboard-step-{len(pb.STAGES) + 1}">Step {len(pb.STAGES) + 1}: Check it</h4>')
     out.append('<p>Check it as for the printed board, in <a href="#board-check">the last two steps below</a>.</p>')
@@ -397,7 +407,7 @@ def board_section():
 <ul>
 <li>A double-sided 70 × 50 mm perfboard with plated holes, the size sold as 5 × 7 cm: {c.PERF_HOLES[0]} × {c.PERF_HOLES[1]} holes 2.54 mm apart, a row of long pads across each end and a mounting hole in each corner. It is used whole. Its corner holes take the four M2 screws; they differ a little from maker to maker, so see <code>PERF_MOUNT</code> under <a href="{case}{PRINTING}#measure">Measure first</a>.</li>
 <li>The parts in the table below. The 40-pin header must be a plain one, without the plastic shroud of a box header, which would cover the holes its wires need.</li>
-<li>Solid-core hookup wire, 26 or 28 AWG (about 0.4 mm copper), in a few colours. Solid wire stays where you bend it. 30 AWG wire-wrap wire works too.</li>
+<li>Solid-core hookup wire, 26 or 28 AWG (about 0.4 mm copper), in the nine colours of the cut list below: a common 10-colour kit has them all. About {sum(r[3] * r[4] for r in pb.cut_list()) / 1000:.1f} m in all. Solid wire stays where you bend it.</li>
 <li>Bare tinned wire for the ground bus and the links, or the legs you trim off the resistors.</li>
 <li>A soldering iron with a fine tip, 0.5–0.8 mm solder, flush cutters, a wire stripper, and a multimeter with a continuity beep. Something to hold the board, and a little tape or Blu Tack to hold parts while you turn it over.</li>
 </ul>
@@ -406,7 +416,10 @@ def board_section():
 {pic("perfboard-back.svg", "The back: the parts, the headers and the wires. Each wire runs between two dots. The real wire can take any path that goes round the headers' plastic, not over it, since the leads' plugs sit there.", "Back of the perfboard: the 40-pin header along the top, the key switches' legs across the middle, the headers for the leads and the small parts along the bottom, and coloured wires between them")}
 {pic("perfboard-front.svg", "The front, which faces the panel: the switches, every solder joint, the bare links in grey, and each wire's own end in its colour, bent from its hole onto the pin beside it. The lighter green shows the openings in the spacer: on this side, joints and links go only there.", "Front of the perfboard: four key switches across the middle, solder joints in two strips at the top and bottom, a ground bus along row C, and short coloured wire ends beside the pins")}
 <h4>How each wire is joined</h4>
-<p>Every wire ends in a free hole right next to the pin it belongs to, never on the pin itself. Strip 4 mm from the end, push the bare end through that hole from the back, and on the front bend it over so it lies against the pin. Then solder the pin and the wire together: one joint holds both. Where two wires meet at a pin, both ends go through the same hole. Keep the insulation right up to the board on the back, so no bare wire can touch a neighbouring pad. The wires to the key switches are the exception: they are soldered straight to the switch's leg on the back, where it comes through.</p>
+<p>Every wire ends in a free hole right next to the pin it belongs to, never on the pin itself. Strip {n(pb.STRIP)} mm from the end, push the bare end through that hole from the back, and on the front bend it towards the pin. Then solder the pin and the wire together, letting the solder bridge the short gap between them: one joint holds both. Where two wires meet at a pin, both ends go through the same hole. Keep the insulation right up to the board on the back, so no bare wire can touch a neighbouring pad. The wires to the key switches are the exception: they are soldered straight to the switch's leg on the back, where it comes through.</p>
+<h4 id="perfboard-cut">Cut the wires first</h4>
+<p>Every wire, by colour and length, so you can cut and strip them all before you start. Each length follows the wire's path in the drawings, with {n(pb.STRIP)} mm stripped at each end and a little spare, rounded up to the next centimetre. Strip {n(pb.STRIP)} mm from both ends of each piece. The steps below give each wire's length again, so you can match a piece to its place. Leave out the pieces marked optional light if you skip the two supply lights, and those marked only with the OLED if you use the screen.</p>
+{cut_table()}
 <h4>Step by step</h4>
 <p>Each step has its own picture. The wires go on in layers, one job and one colour at a time, each picture showing that layer bright on top of the faint ones already fitted. After each layer, a beep test with the multimeter checks it before you go on: in each group, every pin named should beep to every other, and to nothing else nearby.</p>
 {perfboard_steps()}
