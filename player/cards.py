@@ -1,6 +1,6 @@
 """Persistent state on the small data partition: card links (each with its own choice of starting
 from the beginning or where it stopped), resume positions, volume and its limit,
-and whether Wi-Fi and the web remote are on.
+whether Wi-Fi and the web remote are on, and how the clock is shown.
 
 Every save is atomic (write temp, fsync, rename) so a power cut never corrupts it.
 """
@@ -21,6 +21,8 @@ class Store:
         self.max_volume = 100
         self.web_remote = True
         self.wifi = True
+        self.clock_24h = True
+        self.standby_clock = True  # standby shows the date and time; off, the screen goes dark
         if self.path.exists():
             try:
                 data = json.loads(self.path.read_text())
@@ -30,6 +32,8 @@ class Store:
                 self.max_volume = limit if limit in VOLUME_LIMITS else 100
                 self.web_remote = data.get("web_remote", True) is not False
                 self.wifi = data.get("wifi", True) is not False
+                self.clock_24h = data.get("clock_24h", True) is not False
+                self.standby_clock = data.get("standby_clock", True) is not False
             except (ValueError, OSError):
                 pass  # unreadable file: start empty rather than refuse to boot
 
@@ -85,7 +89,8 @@ class Store:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix(".tmp")
         with open(tmp, "w") as f:
-            json.dump({"cards": self._cards, "volume": self.volume, "max_volume": self.max_volume, "web_remote": self.web_remote, "wifi": self.wifi}, f, indent=1)
+            json.dump({"cards": self._cards, "volume": self.volume, "max_volume": self.max_volume, "web_remote": self.web_remote, "wifi": self.wifi,
+                       "clock_24h": self.clock_24h, "standby_clock": self.standby_clock}, f, indent=1)
             f.flush()
             os.fsync(f.fileno())
         os.replace(tmp, self.path)

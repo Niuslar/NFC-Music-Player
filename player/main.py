@@ -16,6 +16,7 @@ import time
 import traceback
 from pathlib import Path
 
+from . import clock as clock_mod
 from . import hwconfig
 from .app import App, Mode
 from .cards import Store
@@ -263,9 +264,10 @@ def main() -> None:
 
     if args.sim:
         storage = None
-        status = {part: "simulated" for part in ("screen", "nfc", "knob", "buttons", "usb")}
+        status = {part: "simulated" for part in ("screen", "nfc", "knob", "buttons", "usb", "clock")}
     else:
         storage, nfc, _keep = start_hardware(events, config, status)
+        status["clock"] = clock_mod.rtc_status()
         # Keep the logo up until the reader answers, so "Place a card" means a card will work.
         # A reader that never answers is reported on the Setup page; the player starts anyway.
         if nfc is not None and not nfc.ready.wait(READER_WAIT_SECONDS):
@@ -281,7 +283,11 @@ def main() -> None:
         updater = Updater(HelperInstaller())  # the Pi
     else:
         updater = NoUpdater()
-    app = App(library, Store(args.state), playback, storage, volume_steps_per_rev=steps, ui=ui, wifi=wifi, updater=updater)
+    if not args.sim and Path("/run/systemd/system").is_dir():
+        clock = clock_mod.SystemClock()  # the Pi: its own clock, set through system/nfc-player-clock
+    else:
+        clock = clock_mod.SimClock()  # the simulator, or a computer: its clock, changed only inside the player
+    app = App(library, Store(args.state), playback, storage, volume_steps_per_rev=steps, ui=ui, wifi=wifi, updater=updater, clock=clock)
     if isinstance(wifi, Wifi):
         wifi.start(enabled=app.store.wifi)  # switched off in the settings: it stays off after a restart
     inputs = InputLog()

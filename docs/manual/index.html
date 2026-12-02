@@ -124,7 +124,7 @@
   <figure><div class="lcd"><img src="turning-off.png" width="320" height="240" alt="Screen: Turning off"></div><figcaption>After holding power for 2 seconds. When the screen and the power light go dark the player is off and can be unplugged.</figcaption></figure>
 </div>
 <ul>
-  <li><strong>Standby:</strong> press power. The player remembers where the card stopped and stops playing. The screen says <strong>Going to sleep</strong> for a second, then goes dark. The power light stays on.</li>
+  <li><strong>Standby:</strong> press power. The player remembers where the card stopped and stops playing. The screen says <strong>Going to sleep</strong> for a second, then shows the <a href="#clock">date and time</a>. If the player does not know the time, or the clock on standby is switched off, it goes dark instead. The power light stays on.</li>
   <li><strong>To wake it,</strong> put a card in, or press power or any other key, or turn the knob. It is back at once, with no waiting for it to start. A card carries on where it stopped. A key or the knob only wakes it, so nothing changes while the screen is dark. Playing something from the web page wakes it too.</li>
   <li><strong>To turn it right off,</strong> hold power for 2 seconds, in standby or not. The screen shows <strong>Turning off</strong> while the Pi shuts down. Wait for the screen and the power light to go dark before unplugging.</li>
   <li><strong>To turn it on</strong> after that, press power. It shows the logo until it is ready, in about half a minute. If it is plugged in for the first time, it starts on its own.</li>
@@ -218,6 +218,7 @@
     <ul>
       <li><strong>Wi-Fi</strong> shows the network the player is on and lets you <a href="#new-wifi">connect it to a new one</a>, <a href="#wifi-off">switch Wi-Fi off</a>, or <a href="#wifi-off">turn the web remote off</a>.</li>
       <li><strong>Volume limit</strong> sets the loudest the player can go, from the knob or the web remote.</li>
+      <li><strong>Date and time</strong> sets <a href="#clock">the clock</a>: from the internet or by hand, the time zone, and how it is shown.</li>
       <li><strong>Manage music</strong> <a href="#manage">deletes albums, artists, lists or songs</a> from the player itself, with no computer or Wi-Fi.</li>
       <li><strong>About this player</strong> shows the web remote's address, the amount of music and the free space.</li>
       <li><strong>Firmware update</strong> checks for a newer version of the player program over Wi-Fi and installs it. The screen shows <strong>Checking for updates…</strong>, then the download, then <strong>Installing</strong>, and the player restarts by itself. Only updates signed by the project are installed. If a new version does not start properly, the player goes back to the one it had.</li>
@@ -225,7 +226,7 @@
     </ul>
     <p>Putting a card in leaves the settings and plays it.</p>
   </div>
-  <figure><div class="lcd"><img src="settings.png" width="320" height="240" alt="Settings: Wi-Fi, Home, good signal; Volume limit, No limit; Manage music; About this player; Restart the player"></div></figure>
+  <figure><div class="lcd"><img src="settings.png" width="320" height="240" alt="Settings: Wi-Fi, Home, good signal; Volume limit, No limit; Date and time, Time from the internet, London; Manage music; About this player"></div></figure>
 </div>
 
 <h3 id="new-wifi">Connect to a new Wi-Fi network</h3>
@@ -265,6 +266,22 @@
   <figure><div class="lcd"><img src="volume-limit.png" width="320" height="240" alt="Volume limit: No limit, chosen now; Up to 90; Up to 80; Up to 70; Up to 60"></div><figcaption>Volume limit. If the volume is above the new limit, it comes down to it.</figcaption></figure>
   <figure><div class="lcd"><img src="about.png" width="320" height="240" alt="About this player: Wi-Fi network and signal, web remote address and IP address, number of albums and free space"></div><figcaption>About this player. Use the number address if a phone cannot open the <code>.local</code> one.</figcaption></figure>
 </div>
+
+<h3 id="clock">Date and time</h3>
+<div class="screens">
+  <figure><div class="lcd"><img src="standby-clock.png" width="320" height="240" alt="Standby: the time, 14:05, large, with Wednesday 2 December 2026 under it"></div><figcaption>Standby shows the date and time.</figcaption></figure>
+  <figure><div class="lcd"><img src="clock-settings.png" width="320" height="240" alt="Date and time: Set automatically, On; Set the date and time; Time zone, London; 24-hour clock, On; Clock on standby, On"></div><figcaption>Settings, then Date and time.</figcaption></figure>
+  <figure><div class="lcd"><img src="set-time.png" width="320" height="240" alt="Set the date and time: 2 Dec 2026 and 14:05, with the day picked out"></div><figcaption>Setting the time by hand.</figcaption></figure>
+</div>
+<p>The time is at the top centre of every screen. On the small OLED it goes there only where the top line is free, and while music plays it is at the end of the first line. On standby the screen shows the date and time in soft colours. When the player is on Wi-Fi it sets the time from the internet by itself; there is nothing to set up. An optional <a href="../#w-clock">clock module</a>, which is not part of the standard build, keeps the time with no Wi-Fi and through power cuts. If the player cannot know the time (no internet, no clock module, and not set by hand), it shows no clock rather than a wrong one, and standby is dark.</p>
+<p>Settings, then <strong>Date and time</strong>. The line at the top says where the time comes from.</p>
+<ul>
+  <li><strong>Set automatically</strong>: on, the time comes from the internet. Switch it off to keep a time you set by hand.</li>
+  <li><strong>Set the date and time</strong>: turn the knob to change the day, push for the month, then the year, hour and minute. A push on the minute sets the time; back goes to the part before, and back on the day leaves without changing anything. Setting the time by hand switches <strong>Set automatically</strong> off.</li>
+  <li><strong>Time zone</strong>: choose the part of the world, then the place. Summer time follows by itself.</li>
+  <li><strong>24-hour clock</strong>: on shows 14:05, off shows 2:05 pm.</li>
+  <li><strong>Clock on standby</strong>: off, standby leaves the screen dark, as before.</li>
+</ul>
 
 <h3 id="manage">Manage music</h3>
 <p>Settings, then <strong>Manage music</strong>, deletes music without a computer or the web remote. Choose <strong>Albums</strong>, <strong>Artists</strong>, <strong>Lists</strong> or <strong>All songs</strong>; a section with nothing in it is left out.</p>

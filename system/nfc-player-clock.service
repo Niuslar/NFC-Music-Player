@@ -1,0 +1,18 @@
+[Unit]
+Description=NFC player clock module (sets the time at boot, saves it at shutdown)
+# Early, before anything looks at the time: set from the module after fake-hwclock's guess,
+# and before timesyncd, which then only moves it on when the internet answers.
+DefaultDependencies=no
+After=systemd-udev-trigger.service systemd-modules-load.service fake-hwclock.service local-fs.target
+Before=systemd-timesyncd.service time-set.target sysinit.target shutdown.target nfc-player.service
+Wants=time-set.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/nfc-player-clock load
+ExecStop=/usr/local/sbin/nfc-player-clock stop
+
+[Install]
+WantedBy=sysinit.target

@@ -4,9 +4,12 @@ It never touches hardware; everything arrives as events and leaves through
 the playback, store and storage objects it is given.
 """
 
+import calendar
 import shutil
+from datetime import datetime
 from enum import Enum, auto
 
+from . import clock as clock_mod
 from . import events as ev
 from . import update as update_mod
 from . import wifi as wifi_mod
@@ -32,10 +35,15 @@ START_CHOICES = (  # the question after choosing what a card plays: index 1 mean
     ("Carry on where it left off", "Picks up at the same song and place"),
     ("Always start over", "Plays from the first song every time"),
 )
-SETTINGS_ITEMS = ("Wi-Fi", "Volume limit", "Manage music", "About this player", "Firmware update", "Restart the player", "Close")
+SETTINGS_ITEMS = ("Wi-Fi", "Volume limit", "Date and time", "Manage music", "About this player", "Firmware update", "Restart the player", "Close")
 MANAGE_KINDS = (("album", "Albums"), ("artist", "Artists"), ("list", "Lists"), ("song", "All songs"))
 WIFI_ITEMS = ("Wi-Fi", "Connect to a new network", "Show web player", "Back")  # only Wi-Fi and Back while it is off
 SIGNAL_WORDS = {1: "weak signal", 2: "fair signal", 3: "good signal", 4: "strong signal"}
+CLOCK_ITEMS = ("Set automatically", "Set the date and time", "Time zone", "24-hour clock", "Clock on standby", "Back")
+CLOCK_SOURCES = {"internet": "Time from the internet", "module": "Time from the clock module", "hand": "Time set by hand", None: "The time is not set"}
+# Setting the time by hand: day, month, year, hour, minute, in that order. Push for the next one.
+FIELD_COUNT = 5
+YEARS = (2025, 2099)
 KIND_NAMES = {"album": ("Album", "album"), "artist": ("Artist", "artist"), "list": ("List", "list")}
 
 
@@ -61,6 +69,10 @@ class Mode(Enum):
     VOLUME_LIMIT = auto()
     ABOUT = auto()
     UPDATE = auto()  # Firmware update: checking, downloading, installing, or what came of it
+    CLOCK = auto()  # Date and time: where the time comes from, the time zone and how it is shown
+    CLOCK_SET = auto()  # setting the date and time by hand, one part at a time
+    ZONE_REGION = auto()  # choosing a time zone: first the part of the world
+    ZONE_CITY = auto()  # then the place
     # Manage music, for deleting without a computer or the web remote:
     MANAGE = auto()  # Albums, Artists, Lists, All songs
     MANAGE_LIST = auto()  # the albums, artists or lists, or every song
@@ -69,8 +81,9 @@ class Mode(Enum):
 
 
 MANAGE_MODES = (Mode.MANAGE, Mode.MANAGE_LIST, Mode.MANAGE_ITEM, Mode.MANAGE_CONFIRM)
-SETTINGS_MODES = (Mode.SETTINGS, Mode.WIFI, Mode.WIFI_SETUP, Mode.VOLUME_LIMIT, Mode.ABOUT, Mode.UPDATE) + MANAGE_MODES
-LIST_MODES = (Mode.LINKING, Mode.LINK_START, Mode.MENU, Mode.TRACKS, Mode.SETTINGS, Mode.WIFI, Mode.VOLUME_LIMIT) + MANAGE_MODES
+CLOCK_MODES = (Mode.CLOCK, Mode.CLOCK_SET, Mode.ZONE_REGION, Mode.ZONE_CITY)
+SETTINGS_MODES = (Mode.SETTINGS, Mode.WIFI, Mode.WIFI_SETUP, Mode.VOLUME_LIMIT, Mode.ABOUT, Mode.UPDATE) + MANAGE_MODES + CLOCK_MODES
+LIST_MODES = (Mode.LINKING, Mode.LINK_START, Mode.MENU, Mode.TRACKS, Mode.SETTINGS, Mode.WIFI, Mode.VOLUME_LIMIT, Mode.CLOCK, Mode.ZONE_REGION, Mode.ZONE_CITY) + MANAGE_MODES
 
 
 class NullStorage:
@@ -84,7 +97,7 @@ class NullStorage:
 
 
 class App:
-    def __init__(self, library: Library, store: Store, playback, storage=None, volume_steps_per_rev: int = 60, ui=render, wifi=None, updater=None):
+    def __init__(self, library: Library, store: Store, playback, storage=None, volume_steps_per_rev: int = 60, ui=render, wifi=None, updater=None, clock=None):
         self.ui = ui  # render (the 320x240 colour screen) or ui.tiny (the 128x32 OLED)
         self.library = library
         self.store = store
@@ -93,6 +106,11 @@ class App:
         self.wifi = wifi or wifi_mod.NoWifi()
         self.wifi.enabled = store.wifi  # main also switches the radio to match, at start-up
         self.updater = updater or update_mod.NoUpdater()
+        # The date and time; by default one that is never known, as on a player with no internet and no clock module.
+        self.clock = clock or clock_mod.SimClock(zone="UTC", known=False)
+        self._edit = [1, 1, YEARS[0], 0, 0]  # while setting the time by hand: day, month, year, hour, minute
+        self._field = 0  # which of them the knob changes
+        self._zone_region = ""  # while choosing a time zone: the part of the world chosen
         self.web_address = ""  # where the web remote is, for the About screen; main fills it in
         self._about: list[str] = []
         self.mode = Mode.IDLE
@@ -183,6 +201,7 @@ class App:
         """Called several times a second to follow what the player is doing."""
         self.wifi.tick()
         self.updater.tick(now)
+        self.clock.tick(now)
         if self.mode is Mode.UPDATE and self.updater.state == "ready" and not self.is_uploading():
             # Downloaded and checked: save everything, as for a restart, and hand over to the installer.
             self._leave_card()
@@ -202,6 +221,9 @@ class App:
     def _rotate(self, counts: int, now: float) -> None:
         if self.mode in (Mode.TRANSFER, Mode.ABOUT, Mode.WIFI_SETUP, Mode.UPDATE) or self.usb_offer:
             return  # nowhere to show the volume on these screens, so do not change it unseen
+        if self.mode is Mode.CLOCK_SET:
+            self._adjust_field(self._list_knob.feed(counts, now))
+            return
         if self.mode in LIST_MODES:
             count = {
                 Mode.LINKING: lambda: len(self._link_choices()),
@@ -211,6 +233,9 @@ class App:
                 Mode.SETTINGS: lambda: len(SETTINGS_ITEMS),
                 Mode.WIFI: lambda: len(self._wifi_items()),
                 Mode.VOLUME_LIMIT: lambda: len(VOLUME_LIMITS),
+                Mode.CLOCK: lambda: len(CLOCK_ITEMS),
+                Mode.ZONE_REGION: lambda: len(clock_mod.zones()),
+                Mode.ZONE_CITY: lambda: len(clock_mod.zones().get(self._zone_region, ())),
                 Mode.MANAGE: lambda: len(self._manage_kinds()) + 1,
                 Mode.MANAGE_LIST: lambda: len(self._manage_entries()),
                 Mode.MANAGE_ITEM: lambda: len(self._manage_rows()),
@@ -379,6 +404,8 @@ class App:
         back = button in ("back", "knob_long")
         if self.mode in MANAGE_MODES:
             self._manage_press(button, back)
+        elif self.mode in CLOCK_MODES:
+            self._clock_press(button, back)
         elif self.mode is Mode.SETTINGS:
             if back:
                 self.mode = Mode.IDLE
@@ -429,6 +456,8 @@ class App:
             self._open_list(Mode.WIFI, 0)
         elif choice == "Volume limit":
             self._open_list(Mode.VOLUME_LIMIT, VOLUME_LIMITS.index(self.store.max_volume))
+        elif choice == "Date and time":
+            self._open_list(Mode.CLOCK, 0)
         elif choice == "Manage music":
             self._open_list(Mode.MANAGE, 0)
         elif choice == "About this player":
@@ -440,6 +469,155 @@ class App:
             self._restart()
         else:
             self.mode = Mode.IDLE
+
+    # ---- date and time -------------------------------------------------------
+
+    def _clock_press(self, button: str, back: bool) -> None:
+        if self.mode is Mode.CLOCK:
+            choice = CLOCK_ITEMS[self.selected] if button == "knob" else None
+            if back or choice == "Back":
+                self._open_list(Mode.SETTINGS, SETTINGS_ITEMS.index("Date and time"))
+            elif choice == "Set automatically":
+                self.clock.set_automatic(not self.clock.automatic)
+            elif choice == "Set the date and time":
+                self._start_setting_time()
+            elif choice == "Time zone":
+                regions = list(clock_mod.zones())
+                region = self.clock.zone.split("/")[0]
+                self._open_list(Mode.ZONE_REGION, regions.index(region) if region in regions else 0)
+            elif choice == "24-hour clock":
+                self.store.clock_24h = not self.store.clock_24h
+                self.store.save()
+            elif choice == "Clock on standby":
+                self.store.standby_clock = not self.store.standby_clock
+                self.store.save()
+        elif self.mode is Mode.CLOCK_SET:
+            if button == "knob" and self._field < FIELD_COUNT - 1:
+                self._field += 1
+                self._list_knob.reset()
+            elif button == "knob":
+                self._finish_setting_time()
+            elif button == "back" and self._field > 0:
+                self._field -= 1
+                self._list_knob.reset()
+            elif back:
+                self._open_list(Mode.CLOCK, CLOCK_ITEMS.index("Set the date and time"))  # nothing changed
+        elif self.mode is Mode.ZONE_REGION:
+            if back:
+                self._open_list(Mode.CLOCK, CLOCK_ITEMS.index("Time zone"))
+            elif button == "knob":
+                self._zone_region = list(clock_mod.zones())[self.selected]
+                places = clock_mod.zones()[self._zone_region]
+                self._open_list(Mode.ZONE_CITY, places.index(self.clock.zone) if self.clock.zone in places else 0)
+        elif self.mode is Mode.ZONE_CITY:
+            if back:
+                regions = list(clock_mod.zones())
+                self._open_list(Mode.ZONE_REGION, regions.index(self._zone_region) if self._zone_region in regions else 0)
+            elif button == "knob":
+                self.clock.set_zone(clock_mod.zones()[self._zone_region][self.selected])
+                self._open_list(Mode.CLOCK, CLOCK_ITEMS.index("Time zone"))
+
+    def _start_setting_time(self) -> None:
+        now = self.clock.now()
+        if now is None:
+            self._edit = [1, 1, YEARS[0] + 1, 12, 0]  # somewhere to start from
+        else:
+            self._edit = [now.day, now.month, min(max(now.year, YEARS[0]), YEARS[1]), now.hour, now.minute]
+        self._field = 0
+        self.mode = Mode.CLOCK_SET
+        self._list_knob.reset()
+
+    def _adjust_field(self, steps: int) -> None:
+        if not steps:
+            return
+        day, month, year, hour, minute = self._edit
+        f = self._field
+        if f == 0:
+            day = (day - 1 + steps) % calendar.monthrange(year, month)[1] + 1
+        elif f == 1:
+            month = (month - 1 + steps) % 12 + 1
+        elif f == 2:
+            year = min(max(year + steps, YEARS[0]), YEARS[1])
+        elif f == 3:
+            hour = (hour + steps) % 24
+        else:
+            minute = (minute + steps) % 60
+        day = min(day, calendar.monthrange(year, month)[1])  # 31 January becomes 28 February
+        self._edit = [day, month, year, hour, minute]
+
+    def _finish_setting_time(self) -> None:
+        day, month, year, hour, minute = self._edit
+        try:
+            self.clock.set_time(datetime(year, month, day, hour, minute))
+        except Exception as e:
+            self.show_error(f"The time could not be set. {e}", self._now)
+        if getattr(self.clock, "error", ""):
+            self.show_error(f"The time could not be set. {self.clock.error}", self._now)
+        self._open_list(Mode.CLOCK, CLOCK_ITEMS.index("Set the date and time"))
+
+    def _time_text(self, when: datetime) -> tuple[str, str]:
+        """("14:05", "") on the 24-hour clock, ("2:05", "pm") on the 12-hour one."""
+        if self.store.clock_24h:
+            return f"{when.hour:02d}:{when.minute:02d}", ""
+        return f"{when.hour % 12 or 12}:{when.minute:02d}", "am" if when.hour < 12 else "pm"
+
+    def _short_time(self) -> str | None:
+        """The time for the top of a screen, or None when it is not known."""
+        when = self.clock.now()
+        if when is None:
+            return None
+        text, suffix = self._time_text(when)
+        return f"{text} {suffix}".strip()
+
+    @staticmethod
+    def _date_text(when: datetime) -> str:
+        return f"{when:%A} {when.day} {when:%B} {when.year}"
+
+    def _edit_fields(self) -> list[str]:
+        day, month, year, hour, minute = self._edit
+        if self.store.clock_24h:
+            shown_hour = f"{hour:02d}"
+        else:
+            shown_hour = f"{hour % 12 or 12} {'am' if hour < 12 else 'pm'}"
+        return [str(day), calendar.month_abbr[month], str(year), shown_hour, f"{minute:02d}"]
+
+    def _clock_rows(self) -> list[tuple[str, str, str]]:
+        c, store = self.clock, self.store
+        now = c.now()
+        sample = self._time_text(now or datetime(2026, 1, 1, 14, 5))
+        zone_on = clock_mod.offset(c.zone)
+        subs = {
+            "Set automatically": "On: from the internet" + (", kept by the clock module" if c.has_rtc else "") if c.automatic else "Off: set by hand",
+            "Set the date and time": f"{self._date_text(now)}, {' '.join(filter(None, sample))}" if now else "Not set yet",
+            "Time zone": f"{clock_mod.place(c.zone)} · {zone_on}",
+            "24-hour clock": f"{'On' if store.clock_24h else 'Off'}: shows {' '.join(filter(None, sample))}",
+            "Clock on standby": "On: standby shows the date and time" if store.standby_clock else "Off: the screen goes dark",
+            "Back": "",
+        }
+        values = {"Set automatically": c.automatic, "24-hour clock": store.clock_24h, "Clock on standby": store.standby_clock}
+        rows = []
+        for item in CLOCK_ITEMS:
+            value = ("On" if values[item] else "Off") if item in values else ""
+            if item == "Time zone":
+                value = zone_on.removeprefix("UTC")  # for the OLED, which shows no subtitles
+            rows.append((item, subs[item], value))
+        return rows
+
+    def _clock_screen(self):
+        if self.mode is Mode.CLOCK:
+            return self.ui.list_screen(CLOCK_SOURCES.get(self.clock.source(), CLOCK_SOURCES[None]), self._clock_rows(), self.selected)
+        if self.mode is Mode.CLOCK_SET:
+            return self.ui.clock_set(self._edit_fields(), self._field)
+        zones = clock_mod.zones()
+        if self.mode is Mode.ZONE_REGION:
+            rows = [(r, "Coordinated Universal Time" if r == "UTC" else f"{len(z)} places") for r, z in zones.items()]
+            return self.ui.list_screen("Time zone: where in the world", rows, self.selected)
+        rows = [(clock_mod.place(z), clock_mod.offset(z), clock_mod.offset(z).removeprefix("UTC")) for z in zones.get(self._zone_region, [])]
+        return self.ui.list_screen(f"Time zone: {self._zone_region}", rows, self.selected)
+
+    def _standby_on_screen(self) -> bool:
+        """Standby shows the date and time, when they are known and that is wanted."""
+        return self.store.standby_clock and self.clock.now() is not None
 
     # ---- manage music: deleting from the player itself ------------------------
 
@@ -633,6 +811,7 @@ class App:
             subs = (
                 self._wifi_line(),
                 "No limit" if limit == 100 else f"Up to {limit}",
+                CLOCK_SOURCES.get(self.clock.source(), CLOCK_SOURCES[None]) + f" · {clock_mod.place(self.clock.zone)}",
                 "Delete albums, artists, lists or songs",
                 "Web address, music and storage",
                 f"Version {self.updater.current} · check for a newer one",
@@ -652,6 +831,8 @@ class App:
             return self._update_screen()
         if self.mode in MANAGE_MODES:
             return self._manage_screen()
+        if self.mode in CLOCK_MODES:
+            return self._clock_screen()
         w = self.wifi
         if w.state == "starting":
             return self.ui.message("Starting Wi-Fi setup", "Looking for networks nearby…")
@@ -891,8 +1072,11 @@ class App:
             self._sleep_at = self._now + SLEEP_MESSAGE_SECONDS
 
     def screen_off(self, now: float) -> bool:
-        """True once the player is on standby and "Going to sleep" has been up long enough: main darkens the screen."""
-        return self.mode is Mode.STANDBY and now >= self._sleep_at
+        """True once the player is on standby and "Going to sleep" has been up long enough: main darkens the screen.
+
+        Not while standby shows the clock; it goes dark when the clock is switched off or the time is not known.
+        """
+        return self.mode is Mode.STANDBY and now >= self._sleep_at and not self._standby_on_screen()
 
     def _power_off(self) -> None:
         """Holding power: main then shuts the Pi down."""
@@ -1024,14 +1208,22 @@ class App:
         if self.mode is Mode.OFF:
             return self.ui.message("Turning off")  # stays up until the Pi is off; then the screen goes dark
         if self.mode is Mode.STANDBY:
-            return self.ui.message("Going to sleep")  # for a moment; then main switches the screen off
+            when = self.clock.now()
+            if now < self._sleep_at or when is None or not self.store.standby_clock:
+                return self.ui.message("Going to sleep")  # for a moment; then main switches the screen off
+            text, suffix = self._time_text(when)
+            return self.ui.standby_clock(text, suffix, self._date_text(when), when.minute)
         if self.restart_requested:
             return self.ui.message("Restarting")
         if now < self._test_until:
             return self.ui.test_pattern()
+        img = self._screen(now)
+        time = self._short_time()
+        if time is not None:
+            img = self.ui.clock_badge(img, time)  # top centre, on every screen but standby's own clock
         if not self.store.wifi:
-            return self._screen(now)  # switched off in the settings: no icon at all
-        return self.ui.wifi_badge(self._screen(now), self.wifi.bars())
+            return img  # switched off in the settings: no icon at all
+        return self.ui.wifi_badge(img, self.wifi.bars())
 
     def _screen(self, now: float):
         if now < self._error_until:
@@ -1077,4 +1269,4 @@ class App:
         volume = self.store.volume if now < self._volume_until else None
         scanning = now - self._scan_last < SCAN_LABEL_SECONDS
         note = ("Fast forward" if self._scan_forward else "Rewind") if scanning else None
-        return self.ui.now_playing(self.album.title, self._details(), self._cover(), self.status, volume, note)
+        return self.ui.now_playing(self.album.title, self._details(), self._cover(), self.status, volume, note, self._short_time())

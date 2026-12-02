@@ -14,7 +14,10 @@ FAINT = (58, 57, 60)
 ACCENT = (232, 163, 61)
 PAD = 16
 COVER = 124
-ROW_H = 38
+TOP = 30  # where the cover starts on the playing screen, under the time
+ROW_H = 36
+STRIP = 24  # the status strip along the top: the time in the middle, Wi-Fi on the right
+LIST_TOP = 56  # where list rows start, under the strip, the header and its line
 VISIBLE_ROWS = 5
 BADGE_W = 26  # room kept clear in the top right corner for the Wi-Fi icon
 
@@ -101,42 +104,43 @@ def list_screen(header: str, rows: list[tuple[str, str]], selected: int) -> Imag
     here the subtitle says it already, so it is not drawn.
     """
     img, d = _canvas()
-    d.text((PAD, 12), _fit(header, font(15), W - 2 * PAD - BADGE_W), font=font(15), fill=DIM)
-    d.line((PAD, 38, W - PAD, 38), fill=FAINT)
+    d.text((PAD, STRIP + 4), _fit(header, font(15), W - 2 * PAD), font=font(15), fill=DIM)
+    d.line((PAD, LIST_TOP - 6, W - PAD, LIST_TOP - 6), fill=FAINT)
     top = min(max(selected - VISIBLE_ROWS // 2, 0), max(len(rows) - VISIBLE_ROWS, 0))
     text_w = W - 2 * PAD - 20
     for i, (title, sub, *_value) in enumerate(rows[top : top + VISIBLE_ROWS]):
-        y = 44 + i * ROW_H
+        y = LIST_TOP + i * ROW_H
         is_sel = top + i == selected
         if is_sel:
             d.rounded_rectangle((PAD - 8, y, W - PAD - 2, y + ROW_H - 4), radius=8, fill=ACCENT)
         main, minor = (BG, (70, 48, 14)) if is_sel else (FG, DIM)
         if sub:
             d.text((PAD, y + 2), _fit(title, font(16), text_w), font=font(16), fill=main)
-            d.text((PAD, y + 19), _fit(sub, font(12), text_w), font=font(12), fill=minor)
+            d.text((PAD, y + 18), _fit(sub, font(12), text_w), font=font(12), fill=minor)
         else:
             d.text((PAD, y + (ROW_H - 4) // 2), _fit(title, font(17), text_w), font=font(17), fill=main, anchor="lm")
     if len(rows) > VISIBLE_ROWS:  # scroll position marker
         track_h = VISIBLE_ROWS * ROW_H - 4
         bar_h = max(track_h * VISIBLE_ROWS // len(rows), 12)
-        bar_y = 44 + (track_h - bar_h) * top // (len(rows) - VISIBLE_ROWS)
+        bar_y = LIST_TOP + (track_h - bar_h) * top // (len(rows) - VISIBLE_ROWS)
         d.rounded_rectangle((W - 7, bar_y, W - 4, bar_y + bar_h), radius=2, fill=FAINT)
     return img
 
 
-def now_playing(name: str, details: tuple[str, str], art: bytes | None, status, volume: int | None, note: str | None = None) -> Image.Image:
+def now_playing(name: str, details: tuple[str, str], art: bytes | None, status, volume: int | None, note: str | None = None, clock: str | None = None) -> Image.Image:
     """details are the two lines under the track title; art is the cover's image data.
 
     volume is given only while the volume overlay should be visible; note replaces the
-    track count under the progress bar (for "Fast forward" and "Rewind").
+    track count under the progress bar (for "Fast forward" and "Rewind"). clock is not
+    drawn here: on this screen the time goes in the top strip, as on every other (clock_badge).
     """
     img, d = _canvas()
-    img.paste(_cover(art, name), (PAD, PAD))
+    img.paste(_cover(art, name), (PAD, TOP))
     x = PAD + COVER + 14
     col_w = W - PAD - x
     finished = status.state == "stop"
     title = "Finished" if finished else status.title
-    y = PAD + 2
+    y = TOP + 2
     for line in _wrap(title, font(20), col_w, 3):
         d.text((x, y), line, font=font(20), fill=FG)
         y += 25
@@ -147,7 +151,7 @@ def now_playing(name: str, details: tuple[str, str], art: bytes | None, status, 
     if details[1]:
         d.text((x, y), _fit(details[1], font(14), col_w), font=font(14), fill=DIM)
 
-    bar_y = 176
+    bar_y = 184
     if volume is not None:
         d.text((PAD, bar_y - 26), "Volume", font=font(14), fill=DIM)
         d.text((W - PAD, bar_y - 26), str(volume), font=font(14), fill=FG, anchor="ra")
@@ -160,7 +164,7 @@ def now_playing(name: str, details: tuple[str, str], art: bytes | None, status, 
     if fill_w >= 4:
         d.rounded_rectangle((PAD, bar_y, PAD + fill_w, bar_y + 5), radius=2, fill=colour)
 
-    y = bar_y + 18
+    y = bar_y + 16
     if finished:
         d.text((W // 2, y), "Push to play again", font=font(14), fill=DIM, anchor="mt")
         return img
@@ -172,6 +176,43 @@ def now_playing(name: str, details: tuple[str, str], art: bytes | None, status, 
         d.text((W // 2, y), "Paused", font=font(14), fill=ACCENT, anchor="mt")
     else:
         d.text((W // 2, y), f"{status.track_index + 1} / {status.track_count}", font=font(14), fill=DIM, anchor="mt")
+    return img
+
+
+def standby_clock(time: str, suffix: str, date: str, minute: int = 0) -> Image.Image:
+    """Standby: the time large, the date under it, in soft colours for a dark room. minute is for the OLED."""
+    img, d = _canvas()
+    big = font(84)
+    width = big.getlength(time) + (font(26).getlength(" " + suffix) if suffix else 0)
+    x = (W - width) / 2
+    d.text((x, 130), time, font=big, fill=DIM, anchor="ls")
+    if suffix:
+        d.text((x + big.getlength(time) + font(26).getlength(" "), 130), suffix, font=font(26), fill=FAINT, anchor="ls")
+    d.text((W // 2, 156), _fit(date, font(20), W - 2 * PAD), font=font(20), fill=FAINT, anchor="mt")
+    return img
+
+
+def clock_set(fields: list[str], selected: int) -> Image.Image:
+    """Setting the time by hand: day, month, year, then hour and minute, the one the knob changes picked out."""
+    img, d = _canvas()
+    d.text((PAD, STRIP + 4), "Set the date and time", font=font(15), fill=DIM)
+    d.line((PAD, LIST_TOP - 6, W - PAD, LIST_TOP - 6), fill=FAINT)
+    f = font(30)
+
+    def row(parts: list[tuple[str, int | None]], y: int) -> None:
+        widths = [f.getlength(text) + (20 if index is not None else 0) for text, index in parts]
+        x = (W - sum(widths)) / 2
+        for (text, index), w in zip(parts, widths):
+            if index == selected:
+                d.rounded_rectangle((x, y - 4, x + w, y + 40), radius=8, fill=ACCENT)
+            d.text((x + w / 2, y + 18), text, font=f, fill=BG if index == selected else FG, anchor="mm")
+            x += w
+
+    row([(fields[0], 0), (fields[1], 1), (fields[2], 2)], 72)
+    row([(fields[3], 3), (":", None), (fields[4], 4)], 130)
+    hint = "Turn to change · push for the next" if selected < len(fields) - 1 else "Turn to change · push to set the time"
+    d.text((W // 2, 196), hint, font=font(14), fill=DIM, anchor="mt")
+    d.text((W // 2, 216), "Back for the one before", font=font(14), fill=DIM, anchor="mt")
     return img
 
 
@@ -198,6 +239,12 @@ def splash() -> Image.Image:
         d.arc((cx + 12 - r, cy - r, cx + 12 + r, cy + r), -50, 50, fill=ACCENT, width=5)
     d.text((W // 2, 160), "NFC Player", font=font(30), fill=FG, anchor="mt")
     d.text((W // 2, 202), "Starting…", font=font(16), fill=DIM, anchor="mt")
+    return img
+
+
+def clock_badge(img: Image.Image, time: str) -> Image.Image:
+    """The time of day in the middle of the top strip, which every screen keeps clear."""
+    ImageDraw.Draw(img).text((W // 2, 5), time, font=font(15), fill=DIM, anchor="mt")
     return img
 
 

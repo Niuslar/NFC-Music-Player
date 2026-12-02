@@ -70,7 +70,8 @@ def _lines(text: str, f, width: int, max_lines: int) -> list[str]:
 def message(title: str, body: str = "") -> Image.Image:
     img, d = _canvas()
     body_lines = _lines(body, font(SMALL), W - 2, 2) if body else []
-    top = max((H - ROW_H * (1 + len(body_lines))) // 2, 0)
+    # Up to two lines go on the lower two, leaving the top line for the time (clock_badge).
+    top = LINES[1] if len(body_lines) <= 1 else 0
     d.text((W // 2, top), _fit(title, font(BIG), W - 24), font=font(BIG), fill=ON, anchor="mt")  # clear of the Wi-Fi icon
     for i, line in enumerate(body_lines):
         d.text((W // 2, top + ROW_H * (i + 1)), line, font=font(SMALL), fill=ON, anchor="mt")
@@ -107,11 +108,19 @@ def list_screen(header: str, rows: list[tuple[str, str]], selected: int) -> Imag
     return img
 
 
-def now_playing(name: str, details: tuple[str, str], art: bytes | None, status, volume: int | None, note: str | None = None) -> Image.Image:
-    """Track, then the album or artist line, then time and a progress (or volume) bar."""
+def now_playing(name: str, details: tuple[str, str], art: bytes | None, status, volume: int | None, note: str | None = None, clock: str | None = None) -> Image.Image:
+    """Track, then the album or artist line, then time and a progress (or volume) bar.
+
+    clock, the time of day, goes at the right of the first line, left of the Wi-Fi icon's corner.
+    """
     img, d = _canvas()
     finished = status.state == "stop"
-    d.text((0, LINES[0]), _fit("Finished" if finished else status.title, font(BIG), W - 13), font=font(BIG), fill=ON)
+    title_w = W - 13
+    if clock:
+        right = BADGE[0] - 2
+        d.text((right, LINES[0] + ROW_H // 2), clock, font=font(SMALL), fill=ON, anchor="rm")
+        title_w = right - int(font(SMALL).getlength(clock)) - 4
+    d.text((0, LINES[0]), _fit("Finished" if finished else status.title, font(BIG), title_w), font=font(BIG), fill=ON)
     if finished:
         d.text((0, LINES[1]), "Push to play again", font=font(SMALL), fill=ON)
         return img
@@ -138,6 +147,46 @@ def now_playing(name: str, details: tuple[str, str], art: bytes | None, status, 
     return img
 
 
+def standby_clock(time: str, suffix: str, date: str, minute: int = 0) -> Image.Image:
+    """Standby: the time, large, with the short date beside it.
+
+    It moves a few pixels each minute, so the same pixels are not lit for hours on end
+    (an OLED left showing one picture wears unevenly).
+    """
+    img, d = _canvas()
+    dx, dy = (minute % 5) * 2, (minute // 5) % 3
+    big = font(22)
+    d.text((dx, 1 + dy), time, font=big, fill=ON)
+    x = dx + int(big.getlength(time)) + 5
+    day, rest = (date.split(" ", 1) + [""])[:2]
+    short = " ".join(rest.split()[:2])  # "2 December"
+    small = font(SMALL)
+    d.text((x, 2 + dy), _fit(f"{suffix} {day[:3]}" if suffix else day, small, W - x), font=small, fill=ON)  # "pm Wed", or "Wednesday" on the 24-hour clock
+    d.text((x, 13 + dy), _fit(short, small, W - x), font=small, fill=ON)
+    return img
+
+
+def clock_set(fields: list[str], selected: int) -> Image.Image:
+    """Setting the time by hand: the date on the first line, the time on the second, the chosen part inverted."""
+    img, d = _canvas()
+    f = font(BIG)
+
+    def row(parts: list[tuple[str, int | None]], y: int) -> None:
+        widths = [int(f.getlength(text)) + (4 if index is not None else 0) for text, index in parts]
+        x = (W - sum(widths) - 2 * (len(parts) - 1)) // 2
+        for (text, index), w in zip(parts, widths):
+            if index == selected:
+                d.rectangle((x, y, x + w, y + ROW_H - 1), fill=ON)
+            d.text((x + w // 2, y + ROW_H // 2), text, font=f, fill=OFF if index == selected else ON, anchor="mm")
+            x += w + 2
+
+    row([(fields[0], 0), (fields[1], 1), (fields[2], 2)], LINES[0])
+    row([(fields[3], 3), (":", None), (fields[4], 4)], LINES[1])
+    hint = "Turn, push: next" if selected < len(fields) - 1 else "Turn, push: set"
+    d.text((W // 2, LINES[2] + ROW_H // 2), hint, font=font(SMALL), fill=ON, anchor="mm")
+    return img
+
+
 def test_pattern() -> Image.Image:
     """A border, a checkerboard and the size: every edge pixel and the text should be visible."""
     img, d = _canvas()
@@ -160,6 +209,23 @@ def splash() -> Image.Image:
         d.arc((21 - r, 16 - r, 21 + r, 16 + r), -50, 50, fill=ON, width=2)
     d.text((40, 2), "NFC Player", font=font(BIG), fill=ON)
     d.text((40, 18), "Starting…", font=font(SMALL), fill=ON)
+    return img
+
+
+CLOCK_AREA = (44, 0, 84, 10)  # the middle of the top line
+
+
+def clock_badge(img: Image.Image, time: str) -> Image.Image:
+    """The time in the middle of the top line, where it is empty.
+
+    Three short lines leave no strip to spare, so lists and most messages have no room for it;
+    the playing screen puts it at the end of its first line instead (now_playing).
+    """
+    if img.crop(CLOCK_AREA).getbbox() is not None:
+        return img
+    d = ImageDraw.Draw(img)
+    d.fontmode = "1"
+    d.text((W // 2, 0), time, font=font(SMALL), fill=ON, anchor="mt")
     return img
 
 

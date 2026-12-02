@@ -30,10 +30,10 @@ The software is on the [Releases page](https://github.com/Niuslar/NFC-Music-Play
 - **Cards are albums.** Blank NFC cards are linked to albums on the player itself, and each card remembers where it stopped. A card can also play a whole artist, or a list of songs from different albums.
 - **Hi-Fi sound.** A Raspberry Pi DAC Pro gives 3.5 mm and RCA outputs.
 - **Screen and controls.** A 2-inch screen shows the cover, track and time. The knob sets the volume and scrolls lists; four keys do previous, play/pause, next and back.
-- **Standby and power.** A press of the power key puts the player on standby, and a card or any key wakes it at once. Holding it for 2 seconds turns the player off safely.
+- **Standby and power.** A press of the power key puts the player on standby, where the screen shows the date and time, and a card or any key wakes it at once. Holding it for 2 seconds turns the player off safely.
 - **Music over USB.** Plug the player into a computer and its music appears as a drive called `MUSIC`.
 - **Web remote.** From any phone or computer on the same Wi-Fi: browse the library, play from any track, link cards, upload or delete music and make lists.
-- **Settings on the device.** Join a new Wi-Fi network from a phone, set a volume limit, delete music, or restart.
+- **Settings on the device.** Join a new Wi-Fi network from a phone, set a volume limit, set the time and time zone, delete music, or restart.
 - **Signed updates over Wi-Fi.** **Firmware update** in the settings installs the newest release. The player checks its signature first, and goes back to the previous version if the new one does not start.
 
 ## Status
@@ -54,6 +54,7 @@ The electronics and software are done and tested on a real Pi. The case is desig
 | Knob | 24-click rotary encoder with push switch |
 | Keys | Five momentary push buttons: four for playback, one for power |
 | Power light | An LED on GPIO 22 |
+| Clock (optional) | Not needed: the player takes the time from the internet. A DS3231 or DS1307 real-time clock module on I2C keeps it without internet. Wired by hand; not part of the front board design |
 
 The full parts list and wiring are in the [electronics guide](https://niuslar.github.io/NFC-Music-Player/docs/).
 

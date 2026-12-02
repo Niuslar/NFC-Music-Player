@@ -107,7 +107,7 @@ const $ = (id) => document.getElementById(id);
 const HEADERS = { "X-Requested-With": "nfc-player", "Content-Type": "application/json" };
 const KEYS = ["prev", "play", "next", "back", "knob", "knob_long", "power", "clockwise", "anticlockwise"];
 const NAMES = { prev: "Previous", play: "Play/pause", next: "Next", back: "Back", knob: "Knob push", knob_long: "Knob hold", power: "Power", clockwise: "Turn clockwise", anticlockwise: "Turn anticlockwise" };
-const PART_NAMES = { screen: "Screen", nfc: "NFC reader", knob: "Knob", buttons: "Buttons", usb: "USB port" };
+const PART_NAMES = { screen: "Screen", nfc: "NFC reader", knob: "Knob", buttons: "Buttons", usb: "USB port", clock: "Clock module" };
 let state = null, seq = 0, seen = new Set();
 
 async function post(path, body) {
@@ -159,8 +159,9 @@ function showSetup() {
   for (const [part, result] of Object.entries(state.hardware)) {
     const li = document.createElement("li");
     const n = document.createElement("span"); n.textContent = PART_NAMES[part] || part;
-    const s = document.createElement("span"); s.className = "s " + (result === "ok" || result === "simulated" ? "ok" : "bad");
-    s.textContent = result === "ok" ? "Started" : result === "simulated" ? "Simulated" : result;
+    const fine = result === "ok" || result === "simulated" || result === "not fitted";  // the clock module is optional
+    const s = document.createElement("span"); s.className = "s " + (fine ? "ok" : "bad");
+    s.textContent = result === "ok" ? "Started" : result === "simulated" ? "Simulated" : result === "not fitted" ? "Not fitted (time from the internet only)" : result;
     li.append(n, s);
     parts.append(li);
   }

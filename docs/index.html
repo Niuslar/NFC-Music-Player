@@ -126,6 +126,7 @@
   <tr><td>Buttons</td><td>4 push buttons: 6 × 6 × 5 mm through-hole tactile switches. The same ones go on the case's front board, under printed key caps</td><td class="num">£3</td><td>Previous, play/pause, next and back.</td></tr>
   <tr><td>Power button</td><td>1 momentary metal push button with a light: flat head, 12 mm mounting diameter, 1NO, 3–6 V LED (for example sourcing map's, with a green LED)</td><td class="num">£5</td><td>Turns the player off safely and on again, and its light shows the Pi is on. It must be <strong>momentary</strong>, not latching or self-locking. Any tactile switch does for testing. In the case its 3–6 V LED has its own resistor, so fit a wire link for R2 on the front board.</td></tr>
   <tr><td>Diodes</td><td>2 Schottky diodes, e.g. BAT43 or 1N5817</td><td class="num">£1</td><td>For the power key. Ordinary silicon diodes such as the 1N4148 drop too much voltage and may not register a press.</td></tr>
+  <tr><td>Clock module (optional)</td><td>DS3231 real-time clock module (I2C) with a CR2032 cell, or a DS1307 "Tiny RTC" module</td><td class="num">£3</td><td>Not needed: with Wi-Fi the player sets its clock from the internet by itself. The module only keeps the date and time when there is no internet, after a power cut or a shutdown. It is not part of the front board design: it is wired by hand, onto the OLED's header or the Pi's pins. The DS3231 is the easier one; the DS1307 needs 5 V and two resistors taken off. See <a href="#w-clock">Clock module</a>.</td></tr>
   <tr><td>Power light</td><td>One 3 mm or 5 mm LED and a 330 Ω resistor</td><td class="num">£1</td><td>Lights within a couple of seconds of power, long before the screen, and goes off once the Pi has shut down. In the case, the power key's own light does this, through the front board.</td></tr>
   <tr><td>Bench bits</td><td>Breadboard, jumper wires (male–female and male–male)</td><td class="num">£8</td><td></td></tr>
   <tr><td>USB cable</td><td>Micro-USB to USB-C (or to USB-A) <em>data</em> cable</td><td class="num">£5</td><td>Powers the Pi from the computer and carries the music. Charge-only cables will not work.</td></tr>
@@ -539,6 +540,28 @@
   <tr><td>LED short leg (−), the flat side of the rim</td><td class="num">25</td><td>Ground</td></tr>
 </table></div>
 <p>The resistor can go on either leg and either way round; without it the LED draws too much current from the pin. The setup script adds the line <code>gpio=22=op,dh</code> to <code>/boot/firmware/config.txt</code>, which is what switches the light on, so run it again if you set up the Pi before this part was added, then reboot. To check the wiring without rebooting, run <code>pinctrl set 22 op dh</code> (on) and <code>pinctrl set 22 op dl</code> (off).</p>
+
+<h3 id="w-clock">Clock module (optional)</h3>
+<p>The player shows the time at the top of every screen, and the date and time on standby. <strong>You do not need a clock module for this.</strong> When the player is connected to Wi-Fi, it sets its clock from the internet by itself, a few seconds after it joins the network, and keeps it right. Without a module, the clock disappears after a power cut or a shutdown until the player is online again. It never shows a wrong time.</p>
+<p>A clock module is an optional extra that keeps the time through power cuts and shutdowns, so it is there at once, even with no Wi-Fi. <strong>It is not part of the front board design.</strong> The board has no place or connector made for it, and the board files do not change if you add one. The module goes on the I2C bus, with the DAC and the OLED, so it can borrow the OLED's pins. If you use the 2-inch screen, the OLED's header J6 on the front board is free for it. If you use the OLED, both go on the same four lines. The case has no mount for it either, so find it a spot where its leads reach and nothing presses on it.</p>
+<p><strong>A DS3231 module</strong> runs on 3.3 V and keeps better time. It plugs in just like the OLED, with VCC on 3.3 V:</p>
+<div class="table-wrap"><table>
+  <tr><th>Module pin</th><th>Pi pin</th><th>Front board</th></tr>
+  <tr><td>VCC</td><td class="num">1</td><td>J6 pin 2 (VCC, 3.3 V)</td></tr>
+  <tr><td>GND</td><td class="num">9</td><td>J6 pin 1</td></tr>
+  <tr><td>SCL</td><td class="num">5</td><td>J6 pin 3</td></tr>
+  <tr><td>SDA</td><td class="num">3</td><td>J6 pin 4</td></tr>
+</table></div>
+<p>For a DS3231, change <code>ds1307</code> to <code>ds3231</code> in the line <code>dtoverlay=i2c-rtc,ds1307</code> in <code>/boot/firmware/config.txt</code>, then reboot. Its battery holder is wired to charge the cell through a diode and a resistor next to it. Many guides remove that diode when the cell is an ordinary (non-rechargeable) CR2032, so check the guide for your board.</p>
+<p><strong>A DS1307 "Tiny RTC" module</strong> needs two changes first:</p>
+<ul>
+  <li><strong>It needs 5 V.</strong> The DS1307 does not run on 3.3 V: with its battery fitted it treats 3.3 V as a power cut and stops answering. Power it from 5 V (Pi pin 2 or 4). On the front board, J6's VCC is 3.3 V, so connect only GND, SCL and SDA to J6, and run the module's VCC to 5 V separately. On perfboard, you can instead run wire 9 (J6 VCC) from J1 pin 2 rather than pin 1, so J6 carries 5 V. Then <strong>never plug the OLED into that J6</strong>, and label it.</li>
+  <li><strong>Take off its two I2C pull-up resistors, R2 and R3.</strong> They pull SDA and SCL up to 5 V, and the Pi's pins take only 3.3 V. The Pi has its own pull-ups to 3.3 V, and the DS1307 reads 3.3 V signals fine. Check your board's markings or a photo of the same module before you desolder anything.</li>
+  <li><strong>The battery.</strong> The Tiny RTC has a charging circuit for a rechargeable LIR2032. With the LIR2032 it came with, leave it alone. If you fit an ordinary CR2032 instead, which must not be charged, the charging circuit must be taken off first. Follow a guide made for your exact board.</li>
+</ul>
+<p>The setup script adds <code>dtoverlay=i2c-rtc,ds1307</code> to <code>/boot/firmware/config.txt</code>, which makes the module the Pi's clock, and installs a service that sets the time from the module at boot. If you set up the Pi before this was added, run setup again and reboot. To check it:</p>
+<pre><code>cd /opt/nfc-player/current && python3 -m player.hw.check clock</code></pre>
+<p>It names the module and compares its time with the Pi's. The web remote's <strong>Setup</strong> page also lists it under the parts. A new module has no time until the internet sets it, or you set it in the player's settings (<strong>Date and time</strong>). From then on the player saves the internet's time to the module once it arrives, then every hour, and when the time is set by hand or the Pi shuts down. A DS1307 can gain or lose a few seconds a day; the hourly save corrects it while the player is online.</p>
 
 <h3>Start the player</h3>
 <pre><code>sudo systemctl start nfc-player</code></pre>

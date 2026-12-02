@@ -21,6 +21,8 @@ REBOOT=0
 echo "== Packages"
 apt-get update -q
 apt-get install -y -q mpd python3-pil python3-numpy python3-spidev python3-gpiozero python3-lgpio python3-mpd exfatprogs fdisk alsa-utils i2c-tools dnsmasq-base python3-qrcode openssh-client
+# hwclock, for the clock module. Bookworm and later have it in its own package; older releases in util-linux.
+apt-get install -y -q util-linux-extra 2>/dev/null || true
 
 echo "== Boot configuration ($CONFIG)"
 if ! grep -q "^# nfc-player" "$CONFIG"; then
@@ -43,6 +45,12 @@ fi
 # long before Linux or the screen is up. system/nfc-player-screen-off switches it off at the end of a shutdown.
 if ! grep -q "^gpio=22=" "$CONFIG"; then
   printf '\n# nfc-player: power light on as soon as the Pi starts\n[all]\ngpio=22=op,dh\n' >> "$CONFIG"
+  REBOOT=1
+fi
+# The clock module (DS1307 or DS3231, on the same I2C bus) becomes /dev/rtc0. Without one the driver
+# finds nothing and the player takes its time from the internet only. For a DS3231, change ds1307 to ds3231.
+if ! grep -q "^dtoverlay=i2c-rtc" "$CONFIG"; then
+  printf '\n# nfc-player: clock module, keeps the time without internet\n[all]\ndtoverlay=i2c-rtc,ds1307\n' >> "$CONFIG"
   REBOOT=1
 fi
 echo i2c-dev > /etc/modules-load.d/nfc-player-i2c.conf
@@ -102,11 +110,15 @@ H=/usr/local/sbin/nfc-player-usb
 # The Wi-Fi helper joins new networks, and switches Wi-Fi on and off, from the settings menu.
 install -m 755 "$APP_DIR/system/nfc-player-wifi" /usr/local/sbin/nfc-player-wifi
 W=/usr/local/sbin/nfc-player-wifi
+# The clock helper sets the date, time and time zone from the settings menu, and keeps the clock module right.
+install -m 755 "$APP_DIR/system/nfc-player-clock" /usr/local/sbin/nfc-player-clock
+C=/usr/local/sbin/nfc-player-clock
 # The update helper installs only what it has checked against the release keys itself.
-echo "$SVC_USER ALL=(root) NOPASSWD: $H release, $H reclaim, $H rw, $H ro, /usr/bin/systemctl poweroff, $W scan, $W hotspot-up, $W hotspot-down, $W join, $W radio-on, $W radio-off, $U install, $U confirm" > /etc/sudoers.d/nfc-player
+echo "$SVC_USER ALL=(root) NOPASSWD: $H release, $H reclaim, $H rw, $H ro, /usr/bin/systemctl poweroff, $W scan, $W hotspot-up, $W hotspot-down, $W join, $W radio-on, $W radio-off, $U install, $U confirm, $C save, $C set *, $C zone *, $C ntp-on, $C ntp-off" > /etc/sudoers.d/nfc-player
 chmod 440 /etc/sudoers.d/nfc-player
 visudo -cf /etc/sudoers.d/nfc-player >/dev/null
 install -m 644 "$APP_DIR/system/nfc-player-usb.service" /etc/systemd/system/
+install -m 644 "$APP_DIR/system/nfc-player-clock.service" /etc/systemd/system/
 # Turns the screen off at the very end of a shutdown, after the player has stopped.
 install -D -m 755 "$APP_DIR/system/nfc-player-screen-off" /usr/lib/systemd/system-shutdown/nfc-player-screen-off
 sed -e "s|@USER@|$SVC_USER|g" "$APP_DIR/system/nfc-player.service" > /etc/systemd/system/nfc-player.service
@@ -170,7 +182,7 @@ EOF
 
 systemctl daemon-reload
 systemctl disable --now mpd.socket 2>/dev/null || true   # MPD should listen on localhost only
-systemctl enable nfc-player-usb.service mpd.service nfc-player.service
+systemctl enable nfc-player-usb.service nfc-player-clock.service mpd.service nfc-player.service
 
 echo
 if [ "$REBOOT" = 1 ]; then

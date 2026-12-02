@@ -1,0 +1,81 @@
+#!/bin/sh
+# Root helper for the date, time and time zone. Installed to /usr/local/sbin by setup.sh.
+#
+#   load          at boot (nfc-player-clock.service): set the Pi's clock from the clock module,
+#                 if one is fitted and it still has a good time
+#   save          write the Pi's clock to the module (the player does this once the internet
+#                 has set the time, then every hour)
+#   stop          at shutdown: save, but only if the internet or a person set the time since boot,
+#                 so a module that is only being read back never drifts further
+#   set SECONDS   set the date and time (seconds since 1970, UTC); turns time from the internet off
+#   zone NAME     set the time zone, such as Europe/London
+#   ntp-on        take the time from the internet again
+#   ntp-off       stop taking it from the internet
+#
+# The module is a DS1307 or DS3231 on I2C, which the kernel's driver makes /dev/rtc0
+# (dtoverlay=i2c-rtc,... in config.txt, added by setup.sh). Without one, load and save do nothing.
+set -eu
+
+STATE=/run/nfc-player-clock   # "rtc": the time came from the module; "manual": a person set it
+RTC=/dev/rtc0
+EARLIEST=1735689600           # 2025-01-01: a module earlier than this has lost its time
+
+save() {
+  [ -e "$RTC" ] || return 0
+  hwclock --systohc --utc
+}
+
+case "${1:-}" in
+  load)
+    mkdir -p "$STATE"
+    rm -f "$STATE/rtc" "$STATE/manual"
+    # The module's driver loads while udev starts the hardware: wait for that, not a fixed time.
+    udevadm settle --timeout=5 2>/dev/null || true
+    [ -e "$RTC" ] || exit 0
+    NOW=$(cat /sys/class/rtc/rtc0/since_epoch 2>/dev/null || echo 0)
+    if [ "$NOW" -ge "$EARLIEST" ]; then
+      hwclock --hctosys --utc
+      touch "$STATE/rtc"
+    else
+      echo "The clock module has no time yet: it gets one from the internet, or from the player's settings."
+    fi
+    ;;
+  save)
+    save
+    ;;
+  stop)
+    if { [ -e /run/systemd/timesync/synchronized ] && [ "$(timedatectl show -p NTP --value)" = yes ]; } || [ -e "$STATE/manual" ]; then
+      save
+    fi
+    ;;
+  set)
+    case "${2:-}" in
+      '' | *[!0-9]*) echo "set needs the time in seconds since 1970" >&2; exit 2 ;;
+    esac
+    [ "$2" -ge "$EARLIEST" ] || { echo "That date is too early." >&2; exit 2; }
+    timedatectl set-ntp false   # or timesyncd would put its own time straight back
+    date -u -s "@$2" >/dev/null
+    mkdir -p "$STATE"
+    touch "$STATE/manual"
+    save
+    ;;
+  zone)
+    NAME="${2:-}"
+    case "$NAME" in
+      '' | *..* | /* | *[!A-Za-z0-9_+/-]*) echo "Not a time zone: $NAME" >&2; exit 2 ;;
+    esac
+    [ -f "/usr/share/zoneinfo/$NAME" ] || { echo "Not a time zone: $NAME" >&2; exit 2; }
+    timedatectl set-timezone "$NAME"
+    ;;
+  ntp-on)
+    timedatectl set-ntp true
+    rm -f "$STATE/manual"
+    ;;
+  ntp-off)
+    timedatectl set-ntp false
+    ;;
+  *)
+    echo "usage: $0 load|save|stop|set SECONDS|zone NAME|ntp-on|ntp-off" >&2
+    exit 2
+    ;;
+esac

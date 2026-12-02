@@ -7,6 +7,7 @@
     python3 -m player.hw.check inputs      # prints knob and button events for 30 s
     python3 -m player.hw.check audio       # lists sound cards, then plays through MPD
     python3 -m player.hw.check usb         # shows what the USB port sees
+    python3 -m player.hw.check clock       # reads the clock module and compares it with the Pi's clock
 """
 
 import queue
@@ -102,7 +103,29 @@ def usb(args) -> None:
     print("'configured' means a computer is connected; 'not attached' means none (or a charger).")
 
 
-CHECKS = {"display": display, "nfc": nfc, "inputs": inputs, "audio": audio, "usb": usb}
+def clock(args) -> None:
+    from pathlib import Path
+
+    from ..clock import RTC, rtc_status
+
+    if not RTC.exists():
+        print("No clock module found (no /sys/class/rtc/rtc0).")
+        print("Check its wiring, that 'dtoverlay=i2c-rtc,ds1307' is in /boot/firmware/config.txt, and reboot.")
+        print("'i2cdetect -y 1' should show 68 (the clock) and 50 or 57 (its memory chip) as well as the DAC.")
+        return
+    print(f"Clock module: {(RTC / 'name').read_text().strip()}")
+    print(subprocess.run(["timedatectl"], capture_output=True, text=True).stdout)
+    try:
+        module = int((RTC / "since_epoch").read_text())
+        print(f"Module minus Pi: {module - int(time.time()):+d} s (a second or two either way is fine)")
+    except (OSError, ValueError):
+        print("The module has no time yet.")
+    print(f"Setup page: {rtc_status()}")
+    synced = Path("/run/systemd/timesync/synchronized").exists()
+    print("The internet has set the time since boot." if synced else "The internet has not set the time since boot.")
+
+
+CHECKS = {"display": display, "nfc": nfc, "inputs": inputs, "audio": audio, "usb": usb, "clock": clock}
 
 if __name__ == "__main__":
     name = sys.argv[1] if len(sys.argv) > 1 else ""
