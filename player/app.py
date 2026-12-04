@@ -40,6 +40,7 @@ MANAGE_KINDS = (("album", "Albums"), ("artist", "Artists"), ("list", "Lists"), (
 WIFI_ITEMS = ("Wi-Fi", "Connect to a new network", "Show web player", "Back")  # only Wi-Fi and Back while it is off
 SIGNAL_WORDS = {1: "weak signal", 2: "fair signal", 3: "good signal", 4: "strong signal"}
 CLOCK_ITEMS = ("Set automatically", "Set the date and time", "Time zone", "24-hour clock", "Clock on standby", "Back")
+CLOCK_SYSTEM_ITEMS = CLOCK_ITEMS[:3]  # these change the Pi's own settings, which needs what setup.sh installs
 CLOCK_SOURCES = {"internet": "Time from the internet", "module": "Time from the clock module", "hand": "Time set by hand", None: "The time is not set"}
 # Setting the time by hand: day, month, year, hour, minute, in that order. Push for the next one.
 FIELD_COUNT = 5
@@ -73,6 +74,7 @@ class Mode(Enum):
     CLOCK_SET = auto()  # setting the date and time by hand, one part at a time
     ZONE_REGION = auto()  # choosing a time zone: first the part of the world
     ZONE_CITY = auto()  # then the place
+    CLOCK_NEEDS_SETUP = auto()  # that setting cannot be changed until setup.sh has been run again
     # Manage music, for deleting without a computer or the web remote:
     MANAGE = auto()  # Albums, Artists, Lists, All songs
     MANAGE_LIST = auto()  # the albums, artists or lists, or every song
@@ -81,7 +83,7 @@ class Mode(Enum):
 
 
 MANAGE_MODES = (Mode.MANAGE, Mode.MANAGE_LIST, Mode.MANAGE_ITEM, Mode.MANAGE_CONFIRM)
-CLOCK_MODES = (Mode.CLOCK, Mode.CLOCK_SET, Mode.ZONE_REGION, Mode.ZONE_CITY)
+CLOCK_MODES = (Mode.CLOCK, Mode.CLOCK_SET, Mode.ZONE_REGION, Mode.ZONE_CITY, Mode.CLOCK_NEEDS_SETUP)
 SETTINGS_MODES = (Mode.SETTINGS, Mode.WIFI, Mode.WIFI_SETUP, Mode.VOLUME_LIMIT, Mode.ABOUT, Mode.UPDATE) + MANAGE_MODES + CLOCK_MODES
 LIST_MODES = (Mode.LINKING, Mode.LINK_START, Mode.MENU, Mode.TRACKS, Mode.SETTINGS, Mode.WIFI, Mode.VOLUME_LIMIT, Mode.CLOCK, Mode.ZONE_REGION, Mode.ZONE_CITY) + MANAGE_MODES
 
@@ -219,7 +221,7 @@ class App:
             self.store.clear_resume(self.card)  # album played to the end
 
     def _rotate(self, counts: int, now: float) -> None:
-        if self.mode in (Mode.TRANSFER, Mode.ABOUT, Mode.WIFI_SETUP, Mode.UPDATE) or self.usb_offer:
+        if self.mode in (Mode.TRANSFER, Mode.ABOUT, Mode.WIFI_SETUP, Mode.UPDATE, Mode.CLOCK_NEEDS_SETUP) or self.usb_offer:
             return  # nowhere to show the volume on these screens, so do not change it unseen
         if self.mode is Mode.CLOCK_SET:
             self._adjust_field(self._list_knob.feed(counts, now))
@@ -477,6 +479,8 @@ class App:
             choice = CLOCK_ITEMS[self.selected] if button == "knob" else None
             if back or choice == "Back":
                 self._open_list(Mode.SETTINGS, SETTINGS_ITEMS.index("Date and time"))
+            elif choice in CLOCK_SYSTEM_ITEMS and not self.clock.can_change:
+                self.mode = Mode.CLOCK_NEEDS_SETUP  # say so, rather than seem to change it
             elif choice == "Set automatically":
                 self.clock.set_automatic(not self.clock.automatic)
             elif choice == "Set the date and time":
@@ -491,6 +495,9 @@ class App:
             elif choice == "Clock on standby":
                 self.store.standby_clock = not self.store.standby_clock
                 self.store.save()
+        elif self.mode is Mode.CLOCK_NEEDS_SETUP:
+            if back or button == "knob":
+                self._open_list(Mode.CLOCK, self.selected)
         elif self.mode is Mode.CLOCK_SET:
             if button == "knob" and self._field < FIELD_COUNT - 1:
                 self._field += 1
@@ -595,6 +602,10 @@ class App:
             "Back": "",
         }
         values = {"Set automatically": c.automatic, "24-hour clock": store.clock_24h, "Clock on standby": store.standby_clock}
+        if not c.can_change:
+            subs["Set automatically"] = f"{'On' if c.automatic else 'Off'} · needs setup to change"
+            subs["Set the date and time"] = "Needs setup first"
+            subs["Time zone"] = f"{clock_mod.place(c.zone)} · needs setup to change"
         rows = []
         for item in CLOCK_ITEMS:
             value = ("On" if values[item] else "Off") if item in values else ""
@@ -606,6 +617,8 @@ class App:
     def _clock_screen(self):
         if self.mode is Mode.CLOCK:
             return self.ui.list_screen(CLOCK_SOURCES.get(self.clock.source(), CLOCK_SOURCES[None]), self._clock_rows(), self.selected)
+        if self.mode is Mode.CLOCK_NEEDS_SETUP:
+            return self.ui.message("Setup needed", "Run setup.sh once:\nsee the user manual")
         if self.mode is Mode.CLOCK_SET:
             return self.ui.clock_set(self._edit_fields(), self._field)
         zones = clock_mod.zones()

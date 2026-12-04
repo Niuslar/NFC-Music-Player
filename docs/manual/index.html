@@ -40,6 +40,8 @@
   p, li { max-width: 70ch; }
   li { margin: 4px 0; }
   code { font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 12px 0; }
+  pre code { background: none; padding: 0; }
   kbd { font: 600 13px/1 -apple-system, system-ui, sans-serif; border: 1px solid var(--line); border-bottom-width: 2px; background: var(--panel); border-radius: 5px; padding: 2px 6px; white-space: nowrap; }
   .table-wrap { overflow-x: auto; margin: 12px 0; }
   table { border-collapse: collapse; width: 100%; font-size: 15px; }
@@ -282,6 +284,14 @@
   <li><strong>24-hour clock</strong>: on shows 14:05, off shows 2:05 pm.</li>
   <li><strong>Clock on standby</strong>: off, standby leaves the screen dark, as before.</li>
 </ul>
+<div class="note" id="clock-setup">
+  <p><strong>Setup needed.</strong> A player that got the clock through <strong>Firmware update</strong> shows this for <strong>Set automatically</strong>, <strong>Set the date and time</strong> and <strong>Time zone</strong>. An update brings the new program, but cannot add the system files these three settings and a clock module need. The other clock settings work, and so does the time from the internet.</p>
+  <p>To add the files, run the setup script once from a computer on the same network, with SSH turned on and the player online:</p>
+  <pre><code>ssh -t nfcplayer.local 'sudo /opt/nfc-player/current/system/setup.sh'</code></pre>
+  <p>Then restart the Pi:</p>
+  <pre><code>ssh nfcplayer.local 'sudo reboot'</code></pre>
+  <p>If your user name on the Pi is not the same as on your computer, use <code>yourname@nfcplayer.local</code>. Card links, lists, settings and music are kept.</p>
+</div>
 
 <h3 id="manage">Manage music</h3>
 <p>Settings, then <strong>Manage music</strong>, deletes music without a computer or the web remote. Choose <strong>Albums</strong>, <strong>Artists</strong>, <strong>Lists</strong> or <strong>All songs</strong>; a section with nothing in it is left out.</p>
@@ -417,6 +427,7 @@
       <tr><td>Card not linked: No music yet</td><td>Add music <a href="#music">over USB</a> or from the <a href="#remote">web remote</a>.</td></tr>
       <tr><td>The music drive is connected to a computer</td><td>Eject <code>MUSIC</code> on the computer, then try again.</td></tr>
       <tr><td>An upload from the web page is still running</td><td>Wait for the upload to finish.</td></tr>
+      <tr><td>Setup needed</td><td>That clock setting needs the setup script to be <a href="#clock-setup">run once more</a>. Push the knob or press back to leave the screen.</td></tr>
       <tr><td>Wi-Fi setup did not work</td><td>The player could not start its setup network. Push the knob, wait a few seconds and try again. If it keeps happening, restart the player from the settings.</td></tr>
       <tr><td>Something went wrong</td><td>Read the message under it. It clears after a few seconds. If it keeps coming back, see <a href="../index.html#trouble">troubleshooting</a> in the electronics guide.</td></tr>
     </table>
