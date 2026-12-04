@@ -870,6 +870,9 @@
 
 <h3 id="updating">Updating the code</h3>
 <p>A finished player updates itself over Wi-Fi: hold the knob with no card in, and choose <strong>Firmware update</strong>. It installs only releases signed by the project, keeps the version it had, and goes back to it if the new one does not start.</p>
+<p>An update replaces the player program only. It does not change the system files, services, permissions or boot settings that <code>setup.sh</code> installs. When a new version needs those, for example the clock settings on a player that shows <strong>Setup needed</strong>, run setup again from the installed copy, then reboot:</p>
+<pre><code>ssh -t nfcplayer.local 'sudo /opt/nfc-player/current/system/setup.sh'</code></pre>
+<pre><code>ssh nfcplayer.local 'sudo reboot'</code></pre>
 <p>While working on the code, copy your own version over instead. On macOS or Linux, from the project folder, <code>deploy.sh</code> copies it to <code>~/nfc-player</code> on the Pi. The player runs from <code>/opt/nfc-player</code>, so install the copy there and restart:</p>
 <pre><code>./deploy.sh</code></pre>
 <pre><code>ssh nfcplayer.local 'sudo /usr/local/sbin/nfc-player-update install-dir nfc-player && sudo systemctl restart nfc-player'</code></pre>

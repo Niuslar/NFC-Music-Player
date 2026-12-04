@@ -136,6 +136,16 @@ The `~/nfc-player-X.Y.Z` folder on the Pi is not needed after setup and can be d
 
 **Firmware update** in the player's settings installs the newest release over Wi-Fi. That is the usual way.
 
+It replaces the player program only, not what `system/setup.sh` installs: system files, services, permissions and boot settings. When a new version needs those, as the clock settings do on a player that shows **Setup needed**, run setup again over SSH, then reboot:
+
+```sh
+ssh -t nfcplayer.local 'sudo /opt/nfc-player/current/system/setup.sh'
+```
+
+```sh
+ssh nfcplayer.local 'sudo reboot'
+```
+
 To install a release from your computer instead, for a player with no internet connection or to choose the version yourself, download the three files and copy them over:
 
 ```sh

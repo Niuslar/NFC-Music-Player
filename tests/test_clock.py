@@ -202,6 +202,42 @@ def test_switches_in_the_clock_settings(rig, tmp_path):
     assert app.mode is Mode.SETTINGS and app.selected == SETTINGS_ITEMS.index("Date and time")
 
 
+@pytest.mark.parametrize("item", ["Set automatically", "Set the date and time", "Time zone"])
+def test_a_setting_that_needs_setup_says_so_and_changes_nothing(rig, monkeypatch, item):
+    app, send, clock, *_ = rig
+    app.clock.can_change = False  # updated over Wi-Fi: the clock's root helper is not installed
+    open_clock_settings(rig)
+    turn(send, CLOCK_ITEMS.index(item))
+    send(ev.Press("knob"))
+    assert app.mode is Mode.CLOCK_NEEDS_SETUP
+    titles, draw = [], render.message
+    monkeypatch.setattr("player.app.render.message", lambda title, body="": titles.append(title) or draw(title, body))
+    app.render(clock.t)
+    assert titles == ["Setup needed"]
+    volume = app.store.volume
+    send(ev.Rotate(40))
+    assert app.store.volume == volume  # there is nowhere on this screen to show it
+    send(ev.Press("back"))
+    assert app.mode is Mode.CLOCK and app.selected == CLOCK_ITEMS.index(item)
+    send(ev.Press("knob"))
+    send(ev.Press("knob"))  # a push leaves the screen too
+    assert app.mode is Mode.CLOCK
+    assert app.clock.automatic and app.clock.zone == "UTC" and app.clock.saves == 0 and app.clock.now().hour == 14
+
+
+def test_the_clock_switches_work_without_setup(rig):
+    app, send, clock, store, *_ = rig
+    app.clock.can_change = False
+    open_clock_settings(rig)
+    turn(send, CLOCK_ITEMS.index("24-hour clock"))
+    send(ev.Press("knob"))
+    turn(send, 1)
+    send(ev.Press("knob"))
+    assert app.mode is Mode.CLOCK and not store.clock_24h and not store.standby_clock
+    subs = {title: sub for title, sub, _value in app._clock_rows()}
+    assert all("eeds setup" in subs[title] for title in CLOCK_ITEMS[:3])
+
+
 @pytest.mark.parametrize("ui", [render, tiny])
 def test_every_clock_screen_draws(rig, ui):
     app, send, clock, store, *_ = rig
@@ -211,6 +247,11 @@ def test_every_clock_screen_draws(rig, ui):
     for item in range(len(CLOCK_ITEMS)):
         app.selected = item
         assert app.render(clock.t).size == size
+    app.clock.can_change = False
+    assert app.render(clock.t).size == size
+    app.mode = Mode.CLOCK_NEEDS_SETUP
+    assert app.render(clock.t).size == size
+    app.clock.can_change = True
     app._start_setting_time()
     for field in range(5):
         app._field = field
@@ -294,6 +335,14 @@ def test_setting_the_time_and_zone_go_through_the_helper(pi):
     c.set_time(datetime(2027, 3, 1, 9, 30))  # Tokyo time
     assert runs.calls[-2:] == [["helper", "zone", "Asia/Tokyo"], ["helper", "set", str(int(datetime(2027, 3, 1, 0, 30, tzinfo=timezone.utc).timestamp()))]]
     assert not c.automatic
+
+
+def test_the_pi_clock_can_be_changed_only_with_its_helper_installed(tmp_path):
+    helper = tmp_path / "nfc-player-clock"
+    c = SystemClock(helper=str(helper), run=Runs(), localtime=tmp_path / "localtime")
+    assert not c.can_change
+    helper.touch()  # setup.sh has run: no restart needed to notice
+    assert c.can_change
 
 
 def test_setup_page_reports_the_module(tmp_path):

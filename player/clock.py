@@ -84,6 +84,8 @@ class SimClock:
     known is False until set by hand when it stands in for a player with no internet and no module.
     """
 
+    can_change = True  # its settings are its own to change
+
     def __init__(self, zone: str | None = None, automatic: bool = True, known: bool = True, has_rtc: bool = False, wall=time.time):
         self.zone = zone or system_zone()
         self.automatic = automatic
@@ -138,6 +140,12 @@ class SystemClock:
     @property
     def has_rtc(self) -> bool:
         return self._rtc.exists()
+
+    @property
+    def can_change(self) -> bool:
+        """False without the root helper, as on a player that got the clock in an update over Wi-Fi:
+        a release cannot install it, so setup.sh has to be run again."""
+        return Path(self.helper).exists()
 
     def _ntp_on(self) -> bool:
         try:
