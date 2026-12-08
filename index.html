@@ -176,7 +176,7 @@
 <p>Prices, alternatives and wiring are in the <a href="docs/index.html#parts">electronics guide's parts list</a>.</p>
 
 <h2 id="case">Case</h2>
-<p>A 3D-printed case in wood-fill and black. Every dimension lives in <code>case.py</code>; Blender scripts build the STLs, pictures, drawings and both case guides from it, so they always match. Start with the <a href="NFC-Player-Case/NFC-Player-Printing.html">3D printing guide</a>, and print the fit gauge first to check your printer's tolerances; then the <a href="NFC-Player-Case/NFC-Player-Assembly.html">assembly guide</a> puts the parts together.</p>
+<p>A 3D-printed case in wood-fill and black, printed, built and tested. Start with the <a href="NFC-Player-Case/NFC-Player-Printing.html">3D printing guide</a>, and print the fit gauge first to check your printer's tolerances; then the <a href="NFC-Player-Case/NFC-Player-Assembly.html">assembly guide</a> puts the parts together.</p>
 
 <h3 style="margin-top:20px">Printable parts (STL)</h3>
 <ul class="files">
@@ -189,7 +189,10 @@
   <li><a href="NFC-Player-Case/STL/board-spacer.stl" download>board-spacer.stl</a></li>
   <li><a href="NFC-Player-Case/STL/reader-holder.stl" download>reader-holder.stl</a></li>
   <li><a href="NFC-Player-Case/STL/display-cradle.stl" download>display-cradle.stl</a></li>
+  <li><a href="NFC-Player-Case/STL/encoder-mount.stl" download>encoder-mount.stl</a> (Fermion module only)</li>
+  <li><a href="NFC-Player-Case/STL/rear-gauge.stl" download>rear-gauge.stl</a> (test piece)</li>
 </ul>
+<p style="font-size:14px;color:var(--dim)">Optional: <a href="NFC-Player-Case/STL/knob.stl" download>knob.stl</a>, <a href="NFC-Player-Case/STL/reader-holder-adjustable.stl" download>reader-holder-adjustable.stl</a>, <a href="NFC-Player-Case/STL/card-shim.stl" download>card-shim.stl</a>, and push-in plugs in place of screws (<a href="NFC-Player-Case/PLUGS.md">PLUGS.md</a>). The printing guide says when each is needed.</p>
 <p style="font-size:14px;color:var(--dim)">To look at a part in 3D first, open it <a href="https://github.com/Niuslar/NFC-Music-Player/tree/main/NFC-Player-Case/STL">on GitHub</a>, which has an STL viewer.</p>
 
 <h3 style="margin-top:20px">Drawings</h3>
@@ -200,23 +203,24 @@
   <li><a href="NFC-Player-Case/Controls-Section.svg">Keys and knob section</a></li>
 </ul>
 
-<h3 style="margin-top:20px">Source files</h3>
+<h3 style="margin-top:20px">Front board</h3>
 <ul class="files">
-  <li><a href="https://github.com/Niuslar/NFC-Music-Player/blob/main/NFC-Player-Case/case.py">case.py</a></li>
-  <li><a href="https://github.com/Niuslar/NFC-Music-Player/blob/main/NFC-Player-Case/NFC-Player-Case.scad">NFC-Player-Case.scad</a></li>
-  <li><a href="NFC-Player-Case/NFC-Player-Render.blend" download>NFC-Player-Render.blend</a></li>
+  <li><a href="NFC-Player-Case/front-board/fab/nfc-front-board-gerbers.zip" download>Gerbers (zip)</a></li>
+  <li><a href="NFC-Player-Case/front-board/fab/nfc-front-board-jlc-bom.csv" download>JLCPCB BOM</a></li>
+  <li><a href="NFC-Player-Case/front-board/fab/nfc-front-board-jlc-cpl.csv" download>JLCPCB placement (CPL)</a></li>
+  <li><a href="NFC-Player-Case/front-board/fab/nfc-front-board-schematic.pdf">Schematic (PDF)</a></li>
+  <li><a href="https://github.com/Niuslar/NFC-Music-Player/tree/main/NFC-Player-Case/front-board">KiCad project</a></li>
   <li><a href="NFC-Player-Case/NFC-Player-Render.png">Full-size render</a></li>
 </ul>
 
 <h2 id="simulator">Try it without any hardware</h2>
 <p>The simulator shows the display in a browser and stands in for the knob, buttons, cards, USB port and Wi-Fi.</p>
 <pre><code>python3 -m venv .venv
-.venv/bin/pip install pillow numpy python-mpd2 pytest qrcode
+.venv/bin/pip install pillow numpy python-mpd2 qrcode
 .venv/bin/python -m player.demo_library demo/music
 .venv/bin/python -m player.main --sim</code></pre>
 <p>On Windows, use <code>py</code> in place of <code>python3</code>, and <code>.venv\Scripts\</code> in place of <code>.venv/bin/</code>.</p>
 <p>Then open <code>http://localhost:8137</code> for the simulated device and <code>http://localhost:8080</code> for the web remote. The demo library is generated sine tones, and the simulator is silent unless you run it against MPD (<code>system/mpd-dev.sh</code>, then add <code>--playback mpd</code>). Add <code>mutagen</code> to the install line to read tags from your own music with <code>--music</code>.</p>
-<p>Run the tests with <code>.venv/bin/python -m pytest</code>.</p>
 
 <h2 id="code">Code map</h2>
 <div class="table-wrap">
@@ -229,8 +233,7 @@
   <tr><td><a href="https://github.com/Niuslar/NFC-Music-Player/blob/main/player/wifi.py"><code>player/wifi.py</code></a></td><td>The Wi-Fi signal for the screen, and the setup network for joining a new one.</td></tr>
   <tr><td><a href="https://github.com/Niuslar/NFC-Music-Player/blob/main/player/playback.py"><code>player/playback.py</code></a></td><td>Talks to <a href="https://www.musicpd.org/">MPD</a>, which does the decoding and audio output.</td></tr>
   <tr><td><a href="https://github.com/Niuslar/NFC-Music-Player/tree/main/system"><code>system/</code></a></td><td>The Raspberry Pi setup script and service files.</td></tr>
-  <tr><td><a href="https://github.com/Niuslar/NFC-Music-Player/tree/main/NFC-Player-Case"><code>NFC-Player-Case/</code></a></td><td>The 3D-printed case: model, STLs, drawings, and the printing and assembly guides.</td></tr>
-  <tr><td><a href="https://github.com/Niuslar/NFC-Music-Player/tree/main/tests"><code>tests/</code></a></td><td>Tests for the player, hardware drivers, web remote and deleting music.</td></tr>
+  <tr><td><a href="https://github.com/Niuslar/NFC-Music-Player/tree/main/NFC-Player-Case"><code>NFC-Player-Case/</code></a></td><td>The 3D-printed case and front board: STLs, drawings, the printing and assembly guides, and the files to order the board.</td></tr>
 </table>
 </div>
 

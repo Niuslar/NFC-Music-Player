@@ -23,13 +23,13 @@ To take a part off, pull its plugs straight out. A small flat screwdriver fits t
 | `dac-stand.stl` | 2 | nothing: these are new supports under the DAC's sockets |
 | `plug-gauge.stl` | 1 | print this first |
 
-**All in one print:** `plug-sheet.stl` has every part in the table above except the gauge, as many as the case takes, plus two spare board plugs. The parts stand on a 94 × 53 mm sheet in the same orientation as the single files. They hang from a ladder of runners like a model kit. Each part's tab is a short two-layer bridge, a layer above the bed, that narrows to a 0.5 mm neck where it meets the part. Snip each neck with flush cutters next to the part and trim off the nub: on the stands, the tab meets the end of the bar that sits mid-slot, so any nub left there touches nothing. To change the number of spares, edit `SPARES` in `plugs.py`. The single files are still there if you only need a few plugs.
+**All in one print:** `plug-sheet.stl` has every part in the table above except the gauge, as many as the case takes, plus two spare board plugs. The parts stand on a 94 × 53 mm sheet in the same orientation as the single files. They hang from a ladder of runners like a model kit. Each part's tab is a short two-layer bridge, a layer above the bed, that narrows to a 0.5 mm neck where it meets the part. Snip each neck with flush cutters next to the part and trim off the nub: on the stands, the tab meets the end of the bar that sits mid-slot, so any nub left there touches nothing. The single files are still there if you only need a few plugs.
 
 The plugs still need the bought parts that are not screws: the nuts on the encoder and the power key, and the four M2.5 screws that hold the screen on its brass standoffs. The Fermion EC11 encoder module, if you use it, keeps its two M3 screws: no plug replaces them.
 
 ## Printing
 
-- **Print `plug-gauge.stl` first**, with the settings you will use for the plugs. Its holes are made the same way as the case's: from left to right, an M3 pilot, the front board's M2 pilot, an upper spacer's socket, and a floor slot. A plug should go in with a firm push and should not turn by hand. If a plug is too tight or too loose, change `SQUEEZE` (or `SQUEEZE_M2` for the board plugs) in `plugs.py` and rebuild.
+- **Print `plug-gauge.stl` first**, with the settings you will use for the plugs. Its holes are made the same way as the case's: from left to right, an M3 pilot, the front board's M2 pilot, an upper spacer's socket, and a floor slot. A plug should go in with a firm push and should not turn by hand. If a plug is too tight or too loose, adjust your slicer's horizontal expansion (XY compensation) a little and print the gauge again.
 - Every file is already oriented for printing, so print it as it loads, with no supports. Plugs print head down, so the face of each head comes off the bed smooth.
 - Use PETG if you can: it bends where PLA snaps. Use 100% infill, or enough walls that the pins come out solid.
 - Print several plugs at once, or turn on your slicer's minimum layer time, so each small layer has time to cool.
@@ -47,12 +47,5 @@ The plugs still need the bought parts that are not screws: the nuts on the encod
   4. Push a `dac-stand`'s pin up into each of the DAC's two rear holes. The ribs hold it there.
   5. Plug the DAC onto the Pi. The spacers' pins go through its front holes. The rear stands rest on the floor under the RCA sockets, so plugging in a cable does not bend the DAC on its header.
 
-## Changing them
 
-Every size comes from `case.py`, so the plugs still fit after you change the case and rebuild it. `plugs.py` holds the plugs' own sizes. To rebuild them, run this from this folder:
-
-```sh
-blender -b -P build_plugs.py
-```
-
-This rewrites `STL/plugs/`, including the sheet, and changes no other file. It checks that every plug is a closed solid that sits flat on the bed. It also puts each plug in its place in the case and checks it against the printed parts and the stand-ins for the boards, and reports anything else in its way. For the sheet, it checks that it is one piece, that every tab merged into its part, and that no two parts touch.
+The plugs have not been tried in a printed case yet: the tested case uses screws.

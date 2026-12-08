@@ -180,7 +180,7 @@ The simulator shows the screen in a browser and stands in for the knob, keys, ca
 
 ```sh
 python3 -m venv .venv
-.venv/bin/pip install pillow numpy python-mpd2 pytest qrcode
+.venv/bin/pip install pillow numpy python-mpd2 qrcode
 .venv/bin/python -m player.demo_library demo/music
 .venv/bin/python -m player.main --sim
 ```
@@ -188,12 +188,6 @@ python3 -m venv .venv
 On Windows, use `py` in place of `python3` and `.venv\Scripts\` in place of `.venv/bin/`.
 
 Open `http://localhost:8137` for the simulated player and `http://localhost:8080` for the web remote. The demo library is generated tones, and the simulator is silent unless you run it with MPD (`system/mpd-dev.sh`, then add `--playback mpd`). Add `--display ssd1306` for the small OLED layout, and `--music path/to/your/music` for your own albums (install `mutagen` too, to read their tags).
-
-Run the tests with:
-
-```sh
-.venv/bin/python -m pytest
-```
 
 ## How it is put together
 
@@ -205,12 +199,12 @@ Run the tests with:
 - `player/wifi.py` reads the Wi-Fi signal and runs the setup network for joining a new one.
 - `player/update.py` and `system/nfc-player-update` do updates. The player keeps two copies of itself, in `/opt/nfc-player/a` and `b`. An update goes into the one that is not running, and the player goes back to the other if the new version does not start.
 - `system/` has the Pi's setup script, services, root helpers and the release key.
-- `NFC-Player-Case/` is the 3D-printed case and the front board, all generated from the dimensions in `case.py`. Its [README](NFC-Player-Case/README.md) explains how to rebuild them.
+- `NFC-Player-Case/` is the 3D-printed case and the front board: the STLs to print, the guides, drawings and the files to order the board. Its [README](NFC-Player-Case/README.md) says what each file is.
 - `docs/` and the root `index.html` are the project site, served by GitHub Pages from the root of this repository (so the empty `.nojekyll` file has to stay).
 
 ## Contributing
 
-Fixes and ideas are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the simulator, the tests and changing the case. For a bug or an idea, open an [issue](https://github.com/Niuslar/NFC-Music-Player/issues).
+Fixes and ideas are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the simulator and how to suggest a change. For a bug or an idea, open an [issue](https://github.com/Niuslar/NFC-Music-Player/issues).
 
 ## Security
 
