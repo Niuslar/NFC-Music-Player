@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFC Album Player — electronics guide</title>
+<style>
+  :root {
+    --bg: #faf9f6; --panel: #ffffff; --ink: #1d1c1a; --dim: #66635d; --line: #e2dfd8; --accent: #b86e12;
+    --code-bg: #f1eee8; --warn-bg: #fdf3e0; --warn-line: #e8b860; --ok-bg: #e9f5ee; --ok-line: #7dbf98;
+    --c-display: #2f6fde; --c-nfc: #0d9a6c; --c-knob: #d98a0b; --c-buttons: #9146d8; --c-dac: #8b93a1;
+    --c-shared: #0891a8; --c-power: #d8443c; --c-gnd: #5b6472; --pin-idle: #d5d2cb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151517; --panel: #1e1e21; --ink: #ecebe6; --dim: #a09d96; --line: #333338; --accent: #e8a33d;
+      --code-bg: #26262a; --warn-bg: #2e2616; --warn-line: #7a5d1f; --ok-bg: #17271f; --ok-line: #2f6b4b;
+      --c-display: #6ea0f5; --c-nfc: #3fc79a; --c-knob: #f0b041; --c-buttons: #b98af0; --c-dac: #9aa2b0;
+      --c-shared: #45c3d8; --c-power: #f0776f; --c-gnd: #97a0ae; --pin-idle: #3a3a40;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 -apple-system, "Segoe UI", system-ui, sans-serif; }
+  .layout { display: grid; grid-template-columns: 230px minmax(0, 780px); gap: 48px; max-width: 1120px; margin: 0 auto; padding: 40px 20px 96px; }
+  nav { position: sticky; top: 24px; align-self: start; font-size: 14px; }
+  nav strong { display: block; margin-bottom: 8px; }
+  nav a { display: block; color: var(--dim); text-decoration: none; padding: 3px 0; }
+  nav a:hover { color: var(--accent); }
+  nav .sub { padding-left: 14px; }
+  @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); gap: 0; } nav { position: static; margin-bottom: 24px; } }
+  h1 { font-size: 34px; line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.02em; }
+  h2 { font-size: 24px; margin: 56px 0 12px; padding-top: 20px; border-top: 1px solid var(--line); letter-spacing: -0.01em; }
+  h3 { font-size: 18px; margin: 30px 0 8px; }
+  h4 { font-size: 15px; margin: 22px 0 6px; }
+  .lede { color: var(--dim); font-size: 18px; margin: 0 0 24px; }
+  .step { color: var(--accent); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; display: block; }
+  a { color: var(--accent); }
+  p, li { max-width: 70ch; }
+  li { margin: 4px 0; }
+  code { font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  pre { position: relative; background: var(--code-bg); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 12px 0; }
+  pre code { background: none; padding: 0; }
+  pre button { position: absolute; top: 6px; right: 6px; font: 12px system-ui; border: 1px solid var(--line); background: var(--panel); color: var(--dim); border-radius: 5px; padding: 2px 8px; cursor: pointer; }
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; color: var(--dim); font-weight: 600; white-space: nowrap; }
+  td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .note, .ok { border-radius: 8px; padding: 12px 16px; margin: 16px 0; border: 1px solid; }
+  .note { background: var(--warn-bg); border-color: var(--warn-line); }
+  .ok { background: var(--ok-bg); border-color: var(--ok-line); }
+  .note p, .ok p { margin: 4px 0; }
+  figure { margin: 20px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto; }
+  figcaption { color: var(--dim); font-size: 14px; margin-top: 8px; }
+  svg { display: block; max-width: 100%; height: auto; }
+  svg text { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; fill: var(--ink); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; margin: 10px 0 0; padding: 0; list-style: none; color: var(--dim); }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--line); color: var(--dim); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <strong>Electronics guide</strong>
+  <a href="#overview">Overview</a>
+  <a href="#parts">Parts</a>
+  <a href="#tools">Tools and software</a>
+  <a href="#flash">1. Flash the SD card</a>
+  <a href="#boot">2. First boot</a>
+  <a href="#dac">3. Fit the DAC</a>
+  <a href="#install">4. Install the player</a>
+  <a href="#wiring">5. Wire and test</a>
+  <a class="sub" href="#w-display">Display</a>
+  <a class="sub" href="#w-nfc">NFC reader</a>
+  <a class="sub" href="#w-knob">Knob</a>
+  <a class="sub" href="#w-buttons">Buttons</a>
+  <a class="sub" href="#w-light">Power light</a>
+  <a href="#music">6. Add music</a>
+  <a href="#use">7. Use it</a>
+  <a class="sub" href="manual/index.html">User manual</a>
+  <a href="#web">8. Web remote</a>
+  <a href="#board">Front board for the case</a>
+  <a href="#wifi">Changing Wi-Fi</a>
+  <a href="#backup">Backups and updates</a>
+  <a href="#trouble">Troubleshooting</a>
+  <a href="#reference">Reference</a>
+  <hr>
+  <a href="../NFC-Player-Case/NFC-Player-Printing.html">3D printing guide</a>
+  <a href="../NFC-Player-Case/NFC-Player-Assembly.html">Assembly guide</a>
+</nav>
+<main>
+
+<h1>NFC Album Player</h1>
+<p class="lede">Put a card in, the album plays. This guide takes you from a bag of parts to a working player on the bench: the electronics, the wiring and the software. The case has two guides of its own: the <a href="../NFC-Player-Case/NFC-Player-Printing.html">3D printing guide</a> and the <a href="../NFC-Player-Case/NFC-Player-Assembly.html">assembly guide</a>.</p>
+
+<div class="note">
+  <p><strong>What has been tested.</strong> Everything in this guide has been built and run on a real Pi except the 2-inch display, which so far has only run in the simulator; the screen tested on the Pi is the 0.91-inch OLED. That covers the setup script, the DAC, the NFC reader, the knob and buttons, the power key and light, USB drive mode and the web remote. The player logic, screens and web remote are also tested without the hardware, in the simulator. Joining a new Wi-Fi network from the player's settings is new and has so far been tried only in the simulator. Each wiring step below ends with a check command, so a fault shows up one part at a time.</p>
+</div>
+
+<h2 id="overview">Overview</h2>
+<ul>
+  <li><strong>Raspberry Pi Zero 2 W</strong> runs Raspberry Pi OS Lite, MPD (the music player) and the player program.</li>
+  <li><strong>Raspberry Pi DAC Pro</strong> sits on the Pi's header and provides the 3.5 mm and RCA outputs.</li>
+  <li><strong>Display and NFC reader</strong> share the Pi's SPI bus, each with its own chip-select pin.</li>
+  <li><strong>Knob, four buttons and a power key</strong> connect to plain GPIO pins.</li>
+  <li><strong>Music</strong> lives in one large file on the SD card. Plug the Pi's USB port into a computer and that file appears as a drive called <code>MUSIC</code>.</li>
+  <li><strong>A web page</strong> served by the Pi at <code>http://nfcplayer.local</code> controls playback and takes uploads from any phone or computer on the same Wi-Fi.</li>
+</ul>
+
+<h2 id="parts">Parts</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>Part</th><th>What to get</th><th>Approx.</th><th>Notes</th></tr>
+  <tr><td>Computer</td><td>Raspberry Pi Zero 2 W</td><td class="num">£15</td><td>Needs a 2×20 pin header. Solder one on if yours has none (the "WH" version has it fitted).</td></tr>
+  <tr><td>DAC</td><td>Raspberry Pi DAC Pro</td><td class="num">£24</td><td>3.5 mm and RCA (white and red) out.</td></tr>
+  <tr><td>Front board and ribbon (for the case)</td><td>The small board in <code>NFC-Player-Case/front-board/</code>: either a 70 × 50 mm perfboard you wire yourself, with through-hole parts, or a printed board made and fitted with its small parts by a board maker. And a 40-way IDC ribbon cable, female at both ends</td><td class="num">£5–55</td><td>Only for the finished case: it sits behind the keys and replaces the jumper wires of step 5. On the bench, wire straight to the DAC's pins. See <a href="#board">Front board for the case</a>.</td></tr>
+  <tr><td>SD card</td><td>256 GB microSD, A2 rated</td><td class="num">£20</td><td>About 700 FLAC albums. 512 GB also works.</td></tr>
+  <tr><td>Display</td><td>Waveshare 2inch LCD Module (ST7789, 240×320, SPI)</td><td class="num">£12</td><td>Other ST7789 240×320 boards should work with the same wiring.</td></tr>
+  <tr><td>Display (alternative)</td><td>0.91-inch 128×32 SSD1306 OLED (I2C, 4 pins)</td><td class="num">£4</td><td>Cheaper and simpler to wire, but much less nice: one colour, a compact text-only layout and no cover art. This is the screen tested on the real Pi so far. Get one or the other.</td></tr>
+  <tr><td>NFC reader</td><td>PN532 NFC module V3 (the red Elechouse-style board)</td><td class="num">£8</td><td>Has two small switches to choose SPI mode.</td></tr>
+  <tr><td>NFC cards</td><td>NTAG215 blank PVC cards</td><td class="num">£8</td><td>NTAG213/216 and MIFARE Classic cards also work. Only the card's ID is read.</td></tr>
+  <tr><td>Knob encoder</td><td>24-click rotary encoder with push switch, from a known maker: The Pi Hut "Rotary Encoder + Extras", or a Bourns PEC11R or Alps EC11. Or, cheaper, DFRobot's Fermion EC11 rotary encoder module (SEN0235), which the case also takes</td><td class="num">£4</td><td>Clicks as it turns. Normal-pitch pins that fit a breadboard. Avoid unbranded multi-packs; they feel loose and wear quickly. The Fermion module has pull-up resistors on its board, so its VCC pin needs 3.3 V (never 5 V); see <a href="#board-leads">What plugs in where</a>.</td></tr>
+  <tr><td>Knob</td><td>Solid aluminium, 30 mm (the case takes up to 30 mm), with a set screw, to fit a 6 mm shaft</td><td class="num">£8</td><td>Most of the quality feel comes from this: weight, diameter and no wobble. Check your encoder's shaft (6 mm D-shaped or knurled) before buying.</td></tr>
+  <tr><td>Buttons</td><td>4 push buttons: 6 × 6 × 5 mm through-hole tactile switches. The same ones go on the case's front board, under printed key caps</td><td class="num">£3</td><td>Previous, play/pause, next and back.</td></tr>
+  <tr><td>Power button</td><td>1 momentary metal push button with a light: flat head, 12 mm mounting diameter, 1NO, 3–6 V LED (for example sourcing map's, with a green LED)</td><td class="num">£5</td><td>Turns the player off safely and on again, and its light shows the Pi is on. It must be <strong>momentary</strong>, not latching or self-locking. Any tactile switch does for testing. In the case its 3–6 V LED has its own resistor, so fit a wire link for R2 on the front board.</td></tr>
+  <tr><td>Diodes</td><td>2 Schottky diodes, e.g. BAT43 or 1N5817</td><td class="num">£1</td><td>For the power key. Ordinary silicon diodes such as the 1N4148 drop too much voltage and may not register a press.</td></tr>
+  <tr><td>Clock module (optional)</td><td>DS3231 real-time clock module (I2C) with a CR2032 cell, or a DS1307 "Tiny RTC" module</td><td class="num">£3</td><td>Not needed: with Wi-Fi the player sets its clock from the internet by itself. The module only keeps the date and time when there is no internet, after a power cut or a shutdown. It is not part of the front board design: it is wired by hand, onto the OLED's header or the Pi's pins. The DS3231 is the easier one; the DS1307 needs 5 V and two resistors taken off. See <a href="#w-clock">Clock module</a>.</td></tr>
+  <tr><td>Power light</td><td>One 3 mm or 5 mm LED and a 330 Ω resistor</td><td class="num">£1</td><td>Lights within a couple of seconds of power, long before the screen, and goes off once the Pi has shut down. In the case, the power key's own light does this, through the front board.</td></tr>
+  <tr><td>Bench bits</td><td>Breadboard, jumper wires (male–female and male–male)</td><td class="num">£8</td><td></td></tr>
+  <tr><td>USB cable</td><td>Micro-USB to USB-C (or to USB-A) <em>data</em> cable</td><td class="num">£5</td><td>Powers the Pi from the computer and carries the music. Charge-only cables will not work.</td></tr>
+</table>
+</div>
+<p>For the case stage later: a short micro-USB extension lead (male to female), whose socket end sits in the rear panel, and a small cable tie.</p>
+
+<h2 id="tools">Tools and software</h2>
+<h3>Tools</h3>
+<ul>
+  <li>Soldering iron and solder (Pi header and reader pins if not fitted).</li>
+  <li>Multimeter, useful for finding pin 1 on the DAC's header and checking connections.</li>
+</ul>
+<h3>On your computer</h3>
+<ul>
+  <li><strong>Raspberry Pi Imager</strong>, free from <a href="https://www.raspberrypi.com/software/">raspberrypi.com/software</a>, to write the SD card.</li>
+  <li><strong>A terminal</strong> with OpenSSH (<code>ssh</code>, <code>scp</code> and <code>ssh-keygen</code>, version 8.1 or newer), for checking the player's release, copying it to the Pi and connecting to it. macOS, Linux and Windows 10 and 11 have it built in.</li>
+  <li><strong>The newest release</strong> of the player, from the project's <a href="https://github.com/Niuslar/NFC-Music-Player/releases">Releases page</a> (<a href="#install">step 4</a>).</li>
+</ul>
+<h3>On the Pi (installed for you by the setup script)</h3>
+<ul>
+  <li><strong>Raspberry Pi OS Lite, 64-bit</strong>: the operating system, without a desktop.</li>
+  <li><strong>MPD</strong>: decodes the music and sends it to the DAC.</li>
+  <li><strong>Python 3</strong> with Pillow, NumPy, spidev, gpiozero, lgpio and python-mpd2.</li>
+  <li><strong>exfatprogs</strong>: creates and checks the music drive.</li>
+</ul>
+
+<h2 id="flash"><span class="step">Step 1</span>Flash the SD card</h2>
+<ol>
+  <li>Put the microSD card in your computer and open Raspberry Pi Imager.</li>
+  <li>Device: <strong>Raspberry Pi Zero 2 W</strong>.</li>
+  <li>Operating system: <strong>Raspberry Pi OS (other) → Raspberry Pi OS Lite (64-bit)</strong>.</li>
+  <li>Storage: your SD card.</li>
+  <li>When asked about customisation, edit the settings:
+    <ul>
+      <li>Hostname: <code>nfcplayer</code></li>
+      <li>Username and password: your choice. Using the same username as on your computer saves typing later.</li>
+      <li>Wi-Fi: your network name and password. The Zero 2 W only does 2.4 GHz.</li>
+      <li>Services: enable <strong>SSH</strong> with password authentication.</li>
+    </ul>
+  </li>
+  <li>Write the card. Menus differ slightly between Imager versions, but these are the settings that matter.</li>
+</ol>
+<p>Wi-Fi is used for setup, updates and the web remote. The player works without it; only the web page needs it. To move the player to another network later, there is no need to reflash: use <strong>Connect to a new network</strong> in the player's settings (see <a href="#wifi">Changing Wi-Fi</a>).</p>
+
+<h2 id="boot"><span class="step">Step 2</span>First boot</h2>
+<ol>
+  <li>Put the card in the Pi. Leave everything else disconnected for now.</li>
+  <li>Plug the micro-USB cable into the Pi port marked <strong>USB</strong> (the one nearer the middle of the board, not <strong>PWR IN</strong>) and the other end into your computer. That one cable powers the Pi and will later carry music.</li>
+  <li>Wait about two minutes for the first boot, then connect:</li>
+</ol>
+<pre><code>ssh nfcplayer.local</code></pre>
+<p>If your Pi username differs from your computer's, use <code>ssh yourname@nfcplayer.local</code>, and add <code>yourname@</code> the same way in later commands.</p>
+
+<h2 id="dac"><span class="step">Step 3</span>Fit the DAC</h2>
+<ol>
+  <li>Shut the Pi down with <code>sudo poweroff</code>, wait for the green light to stop, and unplug it. Do this before every wiring change.</li>
+  <li>Plug the DAC Pro straight onto the Pi's header. Check that pin 1 lines up.</li>
+  <li>The DAC's header passes every pin of the Pi through on top. Those pins are where the display, reader, knob and buttons connect in step 5, using female jumper leads. In the case, the front board's ribbon plugs onto them instead.</li>
+  <li>Connect the DAC's 3.5 mm or RCA output to your speaker or amplifier, with its volume low.</li>
+</ol>
+<div class="note"><p>The DAC uses GPIO 2, 3, 18, 19, 20 and 21 and the two ID pins (physical pins 27 and 28). Never connect anything else to those. The one exception is the power key, which reaches GPIO 3 through a diode (<a href="#w-buttons">step 5</a>).</p></div>
+
+<h2 id="install"><span class="step">Step 4</span>Install the player</h2>
+<p>The player is installed from a release: a signed copy of the software, published on the project's <a href="https://github.com/Niuslar/NFC-Music-Player/releases">Releases page</a>. Do these steps in a terminal on your computer. They are the same on Windows, macOS and Linux unless a step says otherwise.</p>
+
+<h3>Download it</h3>
+<p>Download the three files of the newest release into one folder:</p>
+<ul>
+  <li><code>nfc-player-X.Y.Z.tar.gz</code>: the player itself.</li>
+  <li><code>manifest.json</code>: its version, size and SHA-256 checksum.</li>
+  <li><code>manifest.json.sig</code>: the signature of the manifest.</li>
+</ul>
+<p>In the commands below, replace <code>X.Y.Z</code> with the release's version, and run them from that folder.</p>
+
+<h3>Check it</h3>
+<p>Setup installs the release key that comes with the release, and from then on the player accepts only updates signed with that key. So check this first release by hand; every later update is checked by the player itself.</p>
+<ol>
+  <li>Save the project's release key, <a href="https://github.com/Niuslar/NFC-Music-Player/blob/main/system/allowed_signers"><code>system/allowed_signers</code></a>, as a file called <code>allowed_signers</code> in the same folder. Its key's fingerprint is <code>SHA256:7mMUd2P1uHX7o64klaQmtPYpVBFrPNvpwkcIh9UWavA</code>.</li>
+  <li>Check the signature. On macOS, Linux or in the Windows Command Prompt:
+<pre><code>ssh-keygen -Y verify -f allowed_signers -I nfc-player-release -n nfc-player-release -s manifest.json.sig &lt; manifest.json</code></pre>
+    In Windows PowerShell, which has no <code>&lt;</code>, run it through the Command Prompt:
+<pre><code>cmd /c "ssh-keygen -Y verify -f allowed_signers -I nfc-player-release -n nfc-player-release -s manifest.json.sig &lt; manifest.json"</code></pre>
+    It should print <code>Good "nfc-player-release" signature</code> and the fingerprint above. If it prints anything else, do not install the release: download it again.</li>
+  <li>Check the checksum. Print the tarball's SHA-256 and compare it with <code>"sha256"</code> in <code>manifest.json</code>. They must be the same.
+    <div class="table-wrap"><table>
+      <tr><th>System</th><th>Command</th></tr>
+      <tr><td>macOS</td><td><code>shasum -a 256 nfc-player-X.Y.Z.tar.gz</code></td></tr>
+      <tr><td>Linux</td><td><code>sha256sum nfc-player-X.Y.Z.tar.gz</code></td></tr>
+      <tr><td>Windows</td><td><code>certutil -hashfile nfc-player-X.Y.Z.tar.gz SHA256</code></td></tr>
+    </table></div>
+  </li>
+</ol>
+<p>If <code>ssh-keygen</code> says <code>unknown option -- Y</code>, its OpenSSH is older than 8.1 and needs updating.</p>
+
+<h3>Install it</h3>
+<p>Copy the release to the Pi:</p>
+<pre><code>scp nfc-player-X.Y.Z.tar.gz nfcplayer.local:/tmp/</code></pre>
+<p>Then unpack it on the Pi and run the setup script:</p>
+<pre><code>ssh -t nfcplayer.local 'mkdir ~/nfc-player-X.Y.Z &amp;&amp; tar -xzf /tmp/nfc-player-X.Y.Z.tar.gz -C ~/nfc-player-X.Y.Z &amp;&amp; cd ~/nfc-player-X.Y.Z &amp;&amp; sudo system/setup.sh'</code></pre>
+<p>Setup installs the software into <code>/opt/nfc-player</code>, turns on SPI, I2C and USB device mode, creates the music drive using all free space except 3 GB, installs three services, and sets up the helper the player uses to join new Wi-Fi networks. It also installs the release key, which is why the release is checked first. The player runs as its own user, <code>nfc-player</code>, which can only run the player's helpers with <code>sudo</code>, not anything else, so a bug in the player cannot take over the Pi. To choose the drive size yourself, put <code>MUSIC_GB=100</code> after <code>sudo</code> the first time: <code>sudo MUSIC_GB=100 system/setup.sh</code>.</p>
+<p>It will ask for a reboot:</p>
+<pre><code>ssh nfcplayer.local 'sudo reboot'</code></pre>
+<p>After the reboot the player starts by itself and the <a href="#web">web remote</a> is available. If the DAC was not attached, setup says so and configures silent playback, so everything except sound can be tried straight away. The <code>~/nfc-player-X.Y.Z</code> folder is not needed any more and can be deleted.</p>
+<p>Once the DAC is fitted, run setup again so it can find it. From now on, run it from the installed copy:</p>
+<pre><code>ssh -t nfcplayer.local 'sudo /opt/nfc-player/current/system/setup.sh'</code></pre>
+<p>It should print <code>Sound card: …</code> and <code>All set</code>. If it still says no DAC was found, add the line <code>dtoverlay=rpi-dacpro</code> to the end of <code>/boot/firmware/config.txt</code>, reboot and run it again.</p>
+<p>Check the DAC is listed:</p>
+<pre><code>ssh nfcplayer.local 'aplay -l'</code></pre>
+<div class="note"><p><strong>With a copy of the project.</strong> On macOS or Linux, <code>./deploy.sh --release path/to/folder</code>, run from the project folder, does the checks and the install in one go. To install code you are working on instead of a release, see <a href="#updating">Updating the code</a>.</p></div>
+
+<h2 id="wiring"><span class="step">Step 5</span>Wire and test</h2>
+<p>Add one part at a time, in this order, and run its check before moving on. Power off before each change. Stop the player while testing so the pins are free:</p>
+<pre><code>sudo systemctl stop nfc-player</code></pre>
+
+<figure>
+<svg viewBox="0 0 760 553" role="img" aria-label="Raspberry Pi 40-pin header with each used pin labelled">
+<rect x="341" y="24" width="78" height="515" rx="8" fill="none" style="stroke:var(--line)" stroke-width="1.5"/>
+<text x="380" y="14" text-anchor="middle" font-size="12" style="fill:var(--dim)">SD card end</text>
+<text x="380" y="551" text-anchor="middle" font-size="12" style="fill:var(--dim)">Camera connector end</text>
+<rect x="353" y="34" width="20" height="20" rx="3" style="fill:var(--c-display)"/>
+<text x="363" y="47.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">1</text>
+<line x1="351" y1="44" x2="337" y2="44" style="stroke:var(--c-display)" stroke-width="1.5"/>
+<text x="333" y="48.5" text-anchor="end" font-size="13" xml:space="preserve"><tspan style="fill:var(--c-display)" font-weight="600">Display VCC</tspan><tspan style="fill:var(--dim)">  ·  3.3 V</tspan></text>
+<circle cx="397" cy="44" r="10" style="fill:var(--c-knob)"/>
+<text x="397" y="47.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">2</text>
+<line x1="409" y1="44" x2="423" y2="44" style="stroke:var(--c-knob)" stroke-width="1.5"/>
+<text x="427" y="48.5" text-anchor="start" font-size="13" xml:space="preserve"><tspan style="fill:var(--dim)">5 V  ·  </tspan><tspan style="fill:var(--c-knob)" font-weight="600">Not used</tspan></text>
+<circle cx="363" cy="69" r="10" style="fill:var(--c-dac)"/>
+<text x="363" y="72.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">3</text>
+<line x1="351" y1="69" x2="337" y2="69" style="stroke:var(--c-dac)" stroke-width="1.5"/>
+<text x="333" y="73.5" text-anchor="end" font-size="13" xml:space="preserve"><tspan style="fill:var(--c-dac)" font-weight="600">DAC</tspan><tspan style="fill:var(--dim)">  ·  GPIO 2</tspan></text>
+<circle cx="397" cy="69" r="10" style="fill:var(--pin-idle)"/>
+<text x="397" y="72.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:var(--dim)">4</text>
+<circle cx="363" cy="94" r="10" style="fill:var(--c-dac)"/>
+<text x="363" y="97.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">5</text>
+<line x1="351" y1="94" x2="337" y2="94" style="stroke:var(--c-dac)" stroke-width="1.5"/>
+<text x="333" y="98.5" text-anchor="end" font-size="13" xml:space="preserve"><tspan style="fill:var(--c-dac)" font-weight="600">DAC</tspan><tspan style="fill:var(--dim)"> + </tspan><tspan style="fill:var(--c-buttons)" font-weight="600">power, via diode</tspan><tspan style="fill:var(--dim)">  ·  GPIO 3</tspan></text>
+<circle cx="397" cy="94" r="10" style="fill:var(--c-knob)"/>
+<text x="397" y="97.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">6</text>
+<line x1="409" y1="94" x2="423" y2="94" style="stroke:var(--c-knob)" stroke-width="1.5"/>
+<text x="427" y="98.5" text-anchor="start" font-size="13" xml:space="preserve"><tspan style="fill:var(--dim)">Ground  ·  </tspan><tspan style="fill:var(--c-knob)" font-weight="600">Knob common</tspan></text>
+<circle cx="363" cy="119" r="10" style="fill:var(--c-buttons)"/>
+<text x="363" y="122.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">7</text>
+<line x1="351" y1="119" x2="337" y2="119" style="stroke:var(--c-buttons)" stroke-width="1.5"/>
+<text x="333" y="123.5" text-anchor="end" font-size="13" xml:space="preserve"><tspan style="fill:var(--c-buttons)" font-weight="600">Button: previous</tspan><tspan style="fill:var(--dim)">  ·  GPIO 4</tspan></text>
+<circle cx="397" cy="119" r="10" style="fill:var(--pin-idle)"/>
+<text x="397" y="122.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:var(--dim)">8</text>
+<circle cx="363" cy="144" r="10" style="fill:var(--c-display)"/>
+<text x="363" y="147.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">9</text>
+<line x1="351" y1="144" x2="337" y2="144" style="stroke:var(--c-display)" stroke-width="1.5"/>
+<text x="333" y="148.5" text-anchor="end" font-size="13" xml:space="preserve"><tspan style="fill:var(--c-display)" font-weight="600">Display GND</tspan><tspan style="fill:var(--dim)">  ·  Ground</tspan></text>
+<circle cx="397" cy="144" r="10" style="fill:var(--pin-idle)"/>
+<text x="397" y="147.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:var(--dim)">10</text>
+<circle cx="363" cy="169" r="10" style="fill:var(--c-buttons)"/>
+<text x="363" y="172.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">11</text>
+<line x1="351" y1="169" x2="337" y2="169" style="stroke:var(--c-buttons)" stroke-width="1.5"/>
+<text x="333" y="173.5" text-anchor="end" font-size="13" xml:space="preserve"><tspan style="fill:var(--c-buttons)" font-weight="600">Button: play / pause</tspan><tspan style="fill:var(--dim)">  ·  GPIO 17</tspan></text>
+<circle cx="397" cy="169" r="10" style="fill:var(--c-dac)"/>
+<text x="397" y="172.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">12</text>
+<line x1="409" y1="169" x2="423" y2="169" style="stroke:var(--c-dac)" stroke-width="1.5"/>
+<text x="427" y="173.5" text-anchor="start" font-size="13" xml:space="preserve"><tspan style="fill:var(--dim)">GPIO 18  ·  </tspan><tspan style="fill:var(--c-dac)" font-weight="600">DAC</tspan></text>
+<circle cx="363" cy="194" r="10" style="fill:var(--c-display)"/>
+<text x="363" y="197.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">13</text>
+<line x1="351" y1="194" x2="337" y2="194" style="stroke:var(--c-display)" stroke-width="1.5"/>
+<text x="333" y="198.5" text-anchor="end" font-size="13" xml:space="preserve"><tspan style="fill:var(--c-display)" font-weight="600">Display RST</tspan><tspan style="fill:var(--dim)">  ·  GPIO 27</tspan></text>
+<circle cx="397" cy="194" r="10" style="fill:var(--c-buttons)"/>
+<text x="397" y="197.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">14</text>
+<line x1="409" y1="194" x2="423" y2="194" style="stroke:var(--c-buttons)" stroke-width="1.5"/>
+<text x="427" y="198.5" text-anchor="start" font-size="13" xml:space="preserve"><tspan style="fill:var(--dim)">Ground  ·  </tspan><tspan style="fill:var(--c-buttons)" font-weight="600">Buttons, common side</tspan></text>
+<circle cx="363" cy="219" r="10" style="fill:var(--c-power)"/>
+<text x="363" y="222.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">15</text>
+<line x1="351" y1="219" x2="337" y2="219" style="stroke:var(--c-power)" stroke-width="1.5"/>
+<text x="333" y="223.5" text-anchor="end" font-size="13" xml:space="preserve"><tspan style="fill:var(--c-power)" font-weight="600">Power light, via resistor</tspan><tspan style="fill:var(--dim)">  ·  GPIO 22</tspan></text>
+<circle cx="397" cy="219" r="10" style="fill:var(--pin-idle)"/>
+<text x="397" y="222.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:var(--dim)">16</text>
+<circle cx="363" cy="244" r="10" style="fill:var(--c-nfc)"/>
+<text x="363" y="247.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">17</text>
+<line x1="351" y1="244" x2="337" y2="244" style="stroke:var(--c-nfc)" stroke-width="1.5"/>
+<text x="333" y="248.5" text-anchor="end" font-size="13" xml:space="preserve"><tspan style="fill:var(--c-nfc)" font-weight="600">Reader VCC</tspan><tspan style="fill:var(--dim)">  ·  3.3 V</tspan></text>
+<circle cx="397" cy="244" r="10" style="fill:var(--c-buttons)"/>
+<text x="397" y="247.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">18</text>
+<line x1="409" y1="244" x2="423" y2="244" style="stroke:var(--c-buttons)" stroke-width="1.5"/>
+<text x="427" y="248.5" text-anchor="start" font-size="13" xml:space="preserve"><tspan style="fill:var(--dim)">GPIO 24  ·  </tspan><tspan style="fill:var(--c-buttons)" font-weight="600">Button: power</tspan></text>
+<circle cx="363" cy="269" r="10" style="fill:var(--c-shared)"/>
+<text x="363" y="272.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">19</text>
+<line x1="351" y1="269" x2="337" y2="269" style="stroke:var(--c-shared)" stroke-width="1.5"/>
+<text x="333" y="273.5" text-anchor="end" font-size="13" xml:space="preserve"><tspan style="fill:var(--c-shared)" font-weight="600">Display DIN + Reader MOSI</tspan><tspan style="fill:var(--dim)">  ·  GPIO 10</tspan></text>
+<circle cx="397" cy="269" r="10" style="fill:var(--c-nfc)"/>
+<text x="397" y="272.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">20</text>
+<line x1="409" y1="269" x2="423" y2="269" style="stroke:var(--c-nfc)" stroke-width="1.5"/>
+<text x="427" y="273.5" text-anchor="start" font-size="13" xml:space="preserve"><tspan style="fill:var(--dim)">Ground  ·  </tspan><tspan style="fill:var(--c-nfc)" font-weight="600">Reader GND</tspan></text>
+<circle cx="363" cy="294" r="10" style="fill:var(--c-nfc)"/>
+<text x="363" y="297.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">21</text>
+<line x1="351" y1="294" x2="337" y2="294" style="stroke:var(--c-nfc)" stroke-width="1.5"/>
+<text x="333" y="298.5" text-anchor="end" font-size="13" xml:space="preserve"><tspan style="fill:var(--c-nfc)" font-weight="600">Reader MISO</tspan><tspan style="fill:var(--dim)">  ·  GPIO 9</tspan></text>
+<circle cx="397" cy="294" r="10" style="fill:var(--c-display)"/>
+<text x="397" y="297.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">22</text>
+<line x1="409" y1="294" x2="423" y2="294" style="stroke:var(--c-display)" stroke-width="1.5"/>
+<text x="427" y="298.5" text-anchor="start" font-size="13" xml:space="preserve"><tspan style="fill:var(--dim)">GPIO 25  ·  </tspan><tspan style="fill:var(--c-display)" font-weight="600">Display DC</tspan></text>
+<circle cx="363" cy="319" r="10" style="fill:var(--c-shared)"/>
+<text x="363" y="322.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">23</text>
+<line x1="351" y1="319" x2="337" y2="319" style="stroke:var(--c-shared)" stroke-width="1.5"/>
+<text x="333" y="323.5" text-anchor="end" font-size="13" xml:space="preserve"><tspan style="fill:var(--c-shared)" font-weight="600">Display CLK + Reader SCK</tspan><tspan style="fill:var(--dim)">  ·  GPIO 11</tspan></text>
+<circle cx="397" cy="319" r="10" style="fill:var(--c-display)"/>
+<text x="397" y="322.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">24</text>
+<line x1="409" y1="319" x2="423" y2="319" style="stroke:var(--c-display)" stroke-width="1.5"/>
+<text x="427" y="323.5" text-anchor="start" font-size="13" xml:space="preserve"><tspan style="fill:var(--dim)">GPIO 8  ·  </tspan><tspan style="fill:var(--c-display)" font-weight="600">Display CS</tspan></text>
+<circle cx="363" cy="344" r="10" style="fill:var(--c-power)"/>
+<text x="363" y="347.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">25</text>
+<line x1="351" y1="344" x2="337" y2="344" style="stroke:var(--c-power)" stroke-width="1.5"/>
+<text x="333" y="348.5" text-anchor="end" font-size="13" xml:space="preserve"><tspan style="fill:var(--c-power)" font-weight="600">Power light, short leg</tspan><tspan style="fill:var(--dim)">  ·  Ground</tspan></text>
+<circle cx="397" cy="344" r="10" style="fill:var(--c-nfc)"/>
+<text x="397" y="347.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">26</text>
+<line x1="409" y1="344" x2="423" y2="344" style="stroke:var(--c-nfc)" stroke-width="1.5"/>
+<text x="427" y="348.5" text-anchor="start" font-size="13" xml:space="preserve"><tspan style="fill:var(--dim)">GPIO 7  ·  </tspan><tspan style="fill:var(--c-nfc)" font-weight="600">Reader SS</tspan></text>
+<circle cx="363" cy="369" r="10" style="fill:var(--c-dac)"/>
+<text x="363" y="372.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">27</text>
+<line x1="351" y1="369" x2="337" y2="369" style="stroke:var(--c-dac)" stroke-width="1.5"/>
+<text x="333" y="373.5" text-anchor="end" font-size="13" xml:space="preserve"><tspan style="fill:var(--c-dac)" font-weight="600">DAC</tspan><tspan style="fill:var(--dim)">  ·  ID</tspan></text>
+<circle cx="397" cy="369" r="10" style="fill:var(--c-dac)"/>
+<text x="397" y="372.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">28</text>
+<line x1="409" y1="369" x2="423" y2="369" style="stroke:var(--c-dac)" stroke-width="1.5"/>
+<text x="427" y="373.5" text-anchor="start" font-size="13" xml:space="preserve"><tspan style="fill:var(--dim)">ID  ·  </tspan><tspan style="fill:var(--c-dac)" font-weight="600">DAC</tspan></text>
+<circle cx="363" cy="394" r="10" style="fill:var(--c-knob)"/>
+<text x="363" y="397.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">29</text>
+<line x1="351" y1="394" x2="337" y2="394" style="stroke:var(--c-knob)" stroke-width="1.5"/>
+<text x="333" y="398.5" text-anchor="end" font-size="13" xml:space="preserve"><tspan style="fill:var(--c-knob)" font-weight="600">Knob A</tspan><tspan style="fill:var(--dim)">  ·  GPIO 5</tspan></text>
+<circle cx="397" cy="394" r="10" style="fill:var(--pin-idle)"/>
+<text x="397" y="397.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:var(--dim)">30</text>
+<circle cx="363" cy="419" r="10" style="fill:var(--c-knob)"/>
+<text x="363" y="422.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">31</text>
+<line x1="351" y1="419" x2="337" y2="419" style="stroke:var(--c-knob)" stroke-width="1.5"/>
+<text x="333" y="423.5" text-anchor="end" font-size="13" xml:space="preserve"><tspan style="fill:var(--c-knob)" font-weight="600">Knob B</tspan><tspan style="fill:var(--dim)">  ·  GPIO 6</tspan></text>
+<circle cx="397" cy="419" r="10" style="fill:var(--c-buttons)"/>
+<text x="397" y="422.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">32</text>
+<line x1="409" y1="419" x2="423" y2="419" style="stroke:var(--c-buttons)" stroke-width="1.5"/>
+<text x="427" y="423.5" text-anchor="start" font-size="13" xml:space="preserve"><tspan style="fill:var(--dim)">GPIO 12  ·  </tspan><tspan style="fill:var(--c-buttons)" font-weight="600">Button: back</tspan></text>
+<circle cx="363" cy="444" r="10" style="fill:var(--c-display)"/>
+<text x="363" y="447.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">33</text>
+<line x1="351" y1="444" x2="337" y2="444" style="stroke:var(--c-display)" stroke-width="1.5"/>
+<text x="333" y="448.5" text-anchor="end" font-size="13" xml:space="preserve"><tspan style="fill:var(--c-display)" font-weight="600">Display BL</tspan><tspan style="fill:var(--dim)">  ·  GPIO 13</tspan></text>
+<circle cx="397" cy="444" r="10" style="fill:var(--c-knob)"/>
+<text x="397" y="447.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">34</text>
+<line x1="409" y1="444" x2="423" y2="444" style="stroke:var(--c-knob)" stroke-width="1.5"/>
+<text x="427" y="448.5" text-anchor="start" font-size="13" xml:space="preserve"><tspan style="fill:var(--dim)">Ground  ·  </tspan><tspan style="fill:var(--c-knob)" font-weight="600">Knob switch, other pin</tspan></text>
+<circle cx="363" cy="469" r="10" style="fill:var(--c-dac)"/>
+<text x="363" y="472.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">35</text>
+<line x1="351" y1="469" x2="337" y2="469" style="stroke:var(--c-dac)" stroke-width="1.5"/>
+<text x="333" y="473.5" text-anchor="end" font-size="13" xml:space="preserve"><tspan style="fill:var(--c-dac)" font-weight="600">DAC</tspan><tspan style="fill:var(--dim)">  ·  GPIO 19</tspan></text>
+<circle cx="397" cy="469" r="10" style="fill:var(--c-buttons)"/>
+<text x="397" y="472.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">36</text>
+<line x1="409" y1="469" x2="423" y2="469" style="stroke:var(--c-buttons)" stroke-width="1.5"/>
+<text x="427" y="473.5" text-anchor="start" font-size="13" xml:space="preserve"><tspan style="fill:var(--dim)">GPIO 16  ·  </tspan><tspan style="fill:var(--c-buttons)" font-weight="600">Button: next</tspan></text>
+<circle cx="363" cy="494" r="10" style="fill:var(--c-knob)"/>
+<text x="363" y="497.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">37</text>
+<line x1="351" y1="494" x2="337" y2="494" style="stroke:var(--c-knob)" stroke-width="1.5"/>
+<text x="333" y="498.5" text-anchor="end" font-size="13" xml:space="preserve"><tspan style="fill:var(--c-knob)" font-weight="600">Knob switch</tspan><tspan style="fill:var(--dim)">  ·  GPIO 26</tspan></text>
+<circle cx="397" cy="494" r="10" style="fill:var(--c-dac)"/>
+<text x="397" y="497.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">38</text>
+<line x1="409" y1="494" x2="423" y2="494" style="stroke:var(--c-dac)" stroke-width="1.5"/>
+<text x="427" y="498.5" text-anchor="start" font-size="13" xml:space="preserve"><tspan style="fill:var(--dim)">GPIO 20  ·  </tspan><tspan style="fill:var(--c-dac)" font-weight="600">DAC</tspan></text>
+<circle cx="363" cy="519" r="10" style="fill:var(--pin-idle)"/>
+<text x="363" y="522.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:var(--dim)">39</text>
+<circle cx="397" cy="519" r="10" style="fill:var(--c-dac)"/>
+<text x="397" y="522.5" text-anchor="middle" font-size="10" font-weight="600" style="fill:#fff">40</text>
+<line x1="409" y1="519" x2="423" y2="519" style="stroke:var(--c-dac)" stroke-width="1.5"/>
+<text x="427" y="523.5" text-anchor="start" font-size="13" xml:space="preserve"><tspan style="fill:var(--dim)">GPIO 21  ·  </tspan><tspan style="fill:var(--c-dac)" font-weight="600">DAC</tspan></text>
+</svg>
+<ul class="legend">
+  <li><i style="background:var(--c-display)"></i>Display</li>
+  <li><i style="background:var(--c-nfc)"></i>NFC reader</li>
+  <li><i style="background:var(--c-shared)"></i>Shared by display and reader</li>
+  <li><i style="background:var(--c-knob)"></i>Knob</li>
+  <li><i style="background:var(--c-buttons)"></i>Buttons</li>
+  <li><i style="background:var(--c-power)"></i>Power light</li>
+  <li><i style="background:var(--c-dac)"></i>Used by the DAC, leave alone</li>
+</ul>
+<figcaption>The Pi's 40-pin header seen from above, with the SD card slot at the top. Pin 1 is the square pad nearest the SD card. Numbers inside the dots are physical pin numbers; "GPIO n" is what the software uses.</figcaption>
+</figure>
+
+<h3 id="w-display">Display</h3>
+<div class="table-wrap"><table>
+  <tr><th>Display pin</th><th>Pi pin</th><th>Pi name</th></tr>
+  <tr><td>VCC</td><td class="num">1</td><td>3.3 V</td></tr>
+  <tr><td>GND</td><td class="num">9</td><td>Ground</td></tr>
+  <tr><td>DIN</td><td class="num">19</td><td>GPIO 10 (MOSI)</td></tr>
+  <tr><td>CLK</td><td class="num">23</td><td>GPIO 11 (SCLK)</td></tr>
+  <tr><td>CS</td><td class="num">24</td><td>GPIO 8 (CE0)</td></tr>
+  <tr><td>DC</td><td class="num">22</td><td>GPIO 25</td></tr>
+  <tr><td>RST</td><td class="num">13</td><td>GPIO 27</td></tr>
+  <tr><td>BL</td><td class="num">33</td><td>GPIO 13</td></tr>
+</table></div>
+<p>Also fit a <strong>1 kΩ resistor between the screen's BL and GND</strong>. After a shutdown the Pi lets go of its pins while the screen still has power, and without the resistor the screen switches its own backlight back on and sits lit and blank. The front board for the case has this resistor on it (R6).</p>
+<pre><code>cd /opt/nfc-player/current && python3 -m player.hw.check display</code></pre>
+<p>You should see red, green, blue and white bars above two lines of text for ten seconds. If it is upside down, add <code>--rotate</code> to that command to confirm, then add <code>--rotate 180</code> to the service (see <a href="#reference">Reference</a>).</p>
+<p><strong>Using the 0.91-inch OLED instead?</strong> It has four pins and shares the I2C bus with the DAC:</p>
+<div class="table-wrap"><table>
+  <tr><th>OLED pin</th><th>Pi pin</th><th>Pi name</th></tr>
+  <tr><td>VCC</td><td class="num">1</td><td>3.3 V</td></tr>
+  <tr><td>GND</td><td class="num">9</td><td>Ground</td></tr>
+  <tr><td>SDA</td><td class="num">3</td><td>GPIO 2 (SDA)</td></tr>
+  <tr><td>SCL</td><td class="num">5</td><td>GPIO 3 (SCL)</td></tr>
+</table></div>
+<pre><code>cd /opt/nfc-player/current && python3 -m player.hw.check display --ssd1306</code></pre>
+<p>Then choose the OLED on the web remote's <strong>Setup</strong> page (<code>/setup</code>) so the player uses it after a restart.</p>
+
+<h3 id="w-nfc">NFC reader</h3>
+<p>First set the module's two small switches for SPI: <strong>switch 1 off, switch 2 on</strong>. Use the 8-pin row labelled SCK, MISO, MOSI, SS.</p>
+<div class="table-wrap"><table>
+  <tr><th>PN532 pin</th><th>Pi pin</th><th>Pi name</th></tr>
+  <tr><td>VCC</td><td class="num">17</td><td>3.3 V</td></tr>
+  <tr><td>GND</td><td class="num">20</td><td>Ground</td></tr>
+  <tr><td>SCK</td><td class="num">23</td><td>GPIO 11 (SCLK), shared with the display</td></tr>
+  <tr><td>MOSI</td><td class="num">19</td><td>GPIO 10 (MOSI), shared with the display</td></tr>
+  <tr><td>MISO</td><td class="num">21</td><td>GPIO 9 (MISO)</td></tr>
+  <tr><td>SS</td><td class="num">26</td><td>GPIO 7 (CE1)</td></tr>
+  <tr><td>IRQ, RSTO</td><td class="num">–</td><td>Not connected</td></tr>
+</table></div>
+<p>Pins 19 and 23 each take two wires (display and reader). Join them on a breadboard row.</p>
+<pre><code>cd /opt/nfc-player/current && python3 -m player.hw.check nfc</code></pre>
+<p>It should print the reader's firmware version, then a card ID each time you hold a card to the antenna and <code>card removed</code> when you take it away.</p>
+
+<h3 id="w-knob">Knob</h3>
+<p>The encoder has three pins on one side (A, common, B, with common in the middle) and two on the other (the push switch). It only ever connects pins to ground, so it needs no power and no resistors.</p>
+<div class="table-wrap"><table>
+  <tr><th>Encoder pin</th><th>Pi pin</th><th>Pi name</th></tr>
+  <tr><td>A (outer pin, three-pin side)</td><td class="num">29</td><td>GPIO 5</td></tr>
+  <tr><td>C, common (middle pin)</td><td class="num">6</td><td>Ground</td></tr>
+  <tr><td>B (other outer pin)</td><td class="num">31</td><td>GPIO 6</td></tr>
+  <tr><td>Switch, one pin</td><td class="num">37</td><td>GPIO 26</td></tr>
+  <tr><td>Switch, other pin</td><td class="num">34</td><td>Ground</td></tr>
+</table></div>
+<p>The Fermion EC11 module is wired by the names on its pins instead: A to pin 29, B to pin 31, C (its push switch) to pin 37, GND to pin 6, and VCC to pin 1 (3.3 V). Its board has pull-up resistors, so VCC must be connected, and to 3.3 V, never 5 V.</p>
+<pre><code>cd /opt/nfc-player/current && python3 -m player.hw.check inputs</code></pre>
+<p>Each click should print about <code>+11</code> clockwise or <code>-11</code> anticlockwise, and one full turn should add up to about 256. Pushing prints <code>knob</code>; holding for over half a second prints <code>knob_long</code>. If clockwise is negative, swap the A and B wires or add <code>--encoder-reverse</code> to the service.</p>
+<p>In use, each click changes the volume by 2 and moves one line in a list. Spinning quickly changes the volume faster.</p>
+<p>Fit the knob so it sits about 1 mm clear of the surface and tighten its set screw onto the flat of the shaft. A knob that rubs or wobbles is what makes a control feel cheap.</p>
+
+<h3 id="w-buttons">Buttons</h3>
+<p>Each button connects its GPIO pin to ground when pressed. One side of every button goes to ground (pin 14); the other side goes to its own pin:</p>
+<div class="table-wrap"><table>
+  <tr><th>Button</th><th>Pi pin</th><th>Pi name</th></tr>
+  <tr><td>Previous</td><td class="num">7</td><td>GPIO 4</td></tr>
+  <tr><td>Play / pause</td><td class="num">11</td><td>GPIO 17</td></tr>
+  <tr><td>Next</td><td class="num">36</td><td>GPIO 16</td></tr>
+  <tr><td>Back</td><td class="num">32</td><td>GPIO 12</td></tr>
+  <tr><td>Power</td><td class="num">18 and 5</td><td>GPIO 24 and GPIO 3, each through a diode (below)</td></tr>
+  <tr><td>Common side of all five</td><td class="num">14</td><td>Ground</td></tr>
+</table></div>
+<p>Run the same check as for the knob. Each press should print the button's name. Holding back for 2 seconds should print <code>back_long</code> once. Holding previous or next should print <code>prev_hold</code> or <code>next_hold</code> repeatedly until you let go; a short press of either prints its name when you let go. The power key prints <code>power</code>, and holding it for 2 seconds prints <code>power_long</code>; during the check it does not shut anything down.</p>
+<h4>The power key</h4>
+<p>A press of the power key puts the player on standby: the screen goes dark and playback stops, but Linux keeps running, so a card or a key wakes it at once. Holding it for 2 seconds turns the player off safely, so the SD card is never cut off mid-write, and pressing it again turns it on. It needs two pins: the player watches GPIO 24 for presses, and GPIO 3 is the only pin that wakes a Pi that has shut down. GPIO 3 also carries the DAC's control signals, so each pin reaches the key through its own diode. The diodes stop the DAC's signals from looking like key presses.</p>
+<ol>
+  <li>One side of the key goes to ground (pin 14), like the other buttons.</li>
+  <li>The other side of the key goes to the striped end of both diodes.</li>
+  <li>The plain end of one diode goes to pin 18 (GPIO 24); the plain end of the other goes to pin 5 (GPIO 3).</li>
+</ol>
+<figure>
+<svg viewBox="0 36 700 324" role="img" aria-label="Power key wiring: pin 18 and pin 5 each go through a diode to one side of the key, with each diode's stripe towards the key; the other side of the key goes to pin 14, ground">
+<rect x="20" y="62" width="170" height="36" rx="6" style="fill:var(--code-bg);stroke:var(--line)"/>
+<text x="105" y="84.5" text-anchor="middle" font-size="13" font-weight="600">Pin 18 · GPIO 24</text>
+<rect x="20" y="182" width="170" height="36" rx="6" style="fill:var(--code-bg);stroke:var(--line)"/>
+<text x="105" y="204.5" text-anchor="middle" font-size="13" font-weight="600">Pin 5 · GPIO 3</text>
+<rect x="20" y="262" width="170" height="36" rx="6" style="fill:var(--code-bg);stroke:var(--line)"/>
+<text x="105" y="284.5" text-anchor="middle" font-size="13" font-weight="600">Pin 14 · Ground</text>
+<line x1="190" y1="80" x2="262" y2="80" style="stroke:var(--c-buttons)" stroke-width="2.5"/>
+<rect x="262" y="69" width="80" height="22" rx="5" fill="#2b2b2f" style="stroke:var(--dim)" stroke-width="1"/>
+<rect x="322" y="69" width="11" height="22" fill="#d6d6d6"/>
+<line x1="342" y1="80" x2="420" y2="80" style="stroke:var(--c-buttons)" stroke-width="2.5"/>
+<line x1="190" y1="200" x2="262" y2="200" style="stroke:var(--c-buttons)" stroke-width="2.5"/>
+<rect x="262" y="189" width="80" height="22" rx="5" fill="#2b2b2f" style="stroke:var(--dim)" stroke-width="1"/>
+<rect x="322" y="189" width="11" height="22" fill="#d6d6d6"/>
+<line x1="342" y1="200" x2="420" y2="200" style="stroke:var(--c-buttons)" stroke-width="2.5"/>
+<text x="302" y="56" text-anchor="middle" font-size="12" style="fill:var(--dim)">diode</text>
+<text x="302" y="230" text-anchor="middle" font-size="12" style="fill:var(--dim)">diode</text>
+<path d="M 327 120 L 327 95" fill="none" style="stroke:var(--accent)" stroke-width="1.5"/>
+<path d="M 327 160 L 327 185" fill="none" style="stroke:var(--accent)" stroke-width="1.5"/>
+<polygon points="327,93 322,102 332,102" style="fill:var(--accent)"/>
+<polygon points="327,187 322,178 332,178" style="fill:var(--accent)"/>
+<text x="327" y="145" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--accent)">stripes face the key</text>
+<line x1="420" y1="80" x2="420" y2="200" style="stroke:var(--c-buttons)" stroke-width="2.5"/>
+<line x1="420" y1="140" x2="500" y2="140" style="stroke:var(--c-buttons)" stroke-width="2.5"/>
+<circle cx="420" cy="140" r="5" style="fill:var(--c-buttons)"/>
+<rect x="500" y="105" width="80" height="70" rx="10" style="fill:var(--code-bg);stroke:var(--dim)" stroke-width="1.5"/>
+<circle cx="540" cy="140" r="18" style="fill:var(--panel);stroke:var(--dim)" stroke-width="1.5"/>
+<text x="540" y="145" text-anchor="middle" font-size="16" style="fill:var(--c-power)">⏻</text>
+<text x="540" y="95" text-anchor="middle" font-size="13" font-weight="600">Power key</text>
+<line x1="580" y1="140" x2="640" y2="140" style="stroke:var(--c-gnd)" stroke-width="2.5"/>
+<polyline points="640,140 640,280 190,280" fill="none" style="stroke:var(--c-gnd)" stroke-width="2.5"/>
+<text x="20" y="335" font-size="13" style="fill:var(--dim)">On a circuit diagram the same diode is drawn as</text>
+<polygon points="330,320 330,340 350,330" style="fill:var(--ink)"/>
+<line x1="315" y1="330" x2="330" y2="330" style="stroke:var(--ink)" stroke-width="2"/>
+<line x1="351" y1="319" x2="351" y2="341" style="stroke:var(--ink)" stroke-width="2.5"/>
+<line x1="351" y1="330" x2="366" y2="330" style="stroke:var(--ink)" stroke-width="2"/>
+<text x="376" y="335" font-size="13" style="fill:var(--dim)">: the bar is the stripe.</text>
+</svg>
+<figcaption>The power key seen from the wiring side. Each diode's stripe (its bar on a circuit diagram) points at the key; the plain ends go to the Pi. With the pin 18 diode the wrong way round, the key never turns the player off. With the pin 5 diode the wrong way round, the key never turns it on, and the player may also turn itself off at random, because the DAC's signals on GPIO 3 then reach GPIO 24.</figcaption>
+</figure>
+<div class="note"><p>Check the diodes' direction before powering up: stripes towards the key. Put the key somewhere it will not be pressed by accident: one press puts the player on standby, and holding it turns the player off. The case does not have a hole for it yet.</p></div>
+
+<h3 id="w-light">Power light</h3>
+<p>The screen takes a while to show anything after the Pi is switched on, so a small LED shows that it has started. The Pi's firmware switches it on within a couple of seconds of power, before Linux starts, and it goes off at the very end of a shutdown, together with the screen. It stays on during standby. Off means the Pi is off and can be unplugged.</p>
+<div class="table-wrap"><table>
+  <tr><th>Part</th><th>Pi pin</th><th>Note</th></tr>
+  <tr><td>LED long leg (+), through a 330 Ω resistor</td><td class="num">15</td><td>GPIO 22</td></tr>
+  <tr><td>LED short leg (−), the flat side of the rim</td><td class="num">25</td><td>Ground</td></tr>
+</table></div>
+<p>The resistor can go on either leg and either way round; without it the LED draws too much current from the pin. The setup script adds the line <code>gpio=22=op,dh</code> to <code>/boot/firmware/config.txt</code>, which is what switches the light on, so run it again if you set up the Pi before this part was added, then reboot. To check the wiring without rebooting, run <code>pinctrl set 22 op dh</code> (on) and <code>pinctrl set 22 op dl</code> (off).</p>
+
+<h3 id="w-clock">Clock module (optional)</h3>
+<p>The player shows the time at the top of every screen, and the date and time on standby. <strong>You do not need a clock module for this.</strong> When the player is connected to Wi-Fi, it sets its clock from the internet by itself, a few seconds after it joins the network, and keeps it right. Without a module, the clock disappears after a power cut or a shutdown until the player is online again. It never shows a wrong time.</p>
+<p>A clock module is an optional extra that keeps the time through power cuts and shutdowns, so it is there at once, even with no Wi-Fi. <strong>It is not part of the front board design.</strong> The board has no place or connector made for it, and the board files do not change if you add one. The module goes on the I2C bus, with the DAC and the OLED, so it can borrow the OLED's pins. If you use the 2-inch screen, the OLED's header J6 on the front board is free for it. If you use the OLED, both go on the same four lines. The case has no mount for it either, so find it a spot where its leads reach and nothing presses on it.</p>
+<p><strong>A DS3231 module</strong> runs on 3.3 V and keeps better time. It plugs in just like the OLED, with VCC on 3.3 V:</p>
+<div class="table-wrap"><table>
+  <tr><th>Module pin</th><th>Pi pin</th><th>Front board</th></tr>
+  <tr><td>VCC</td><td class="num">1</td><td>J6 pin 2 (VCC, 3.3 V)</td></tr>
+  <tr><td>GND</td><td class="num">9</td><td>J6 pin 1</td></tr>
+  <tr><td>SCL</td><td class="num">5</td><td>J6 pin 3</td></tr>
+  <tr><td>SDA</td><td class="num">3</td><td>J6 pin 4</td></tr>
+</table></div>
+<p>For a DS3231, change <code>ds1307</code> to <code>ds3231</code> in the line <code>dtoverlay=i2c-rtc,ds1307</code> in <code>/boot/firmware/config.txt</code>, then reboot. Its battery holder is wired to charge the cell through a diode and a resistor next to it. Many guides remove that diode when the cell is an ordinary (non-rechargeable) CR2032, so check the guide for your board.</p>
+<p><strong>A DS1307 "Tiny RTC" module</strong> needs two changes first:</p>
+<ul>
+  <li><strong>It needs 5 V.</strong> The DS1307 does not run on 3.3 V: with its battery fitted it treats 3.3 V as a power cut and stops answering. Power it from 5 V (Pi pin 2 or 4). On the front board, J6's VCC is 3.3 V, so connect only GND, SCL and SDA to J6, and run the module's VCC to 5 V separately. On perfboard, you can instead run wire 9 (J6 VCC) from J1 pin 2 rather than pin 1, so J6 carries 5 V. Then <strong>never plug the OLED into that J6</strong>, and label it.</li>
+  <li><strong>Take off its two I2C pull-up resistors, R2 and R3.</strong> They pull SDA and SCL up to 5 V, and the Pi's pins take only 3.3 V. The Pi has its own pull-ups to 3.3 V, and the DS1307 reads 3.3 V signals fine. Check your board's markings or a photo of the same module before you desolder anything.</li>
+  <li><strong>The battery.</strong> The Tiny RTC has a charging circuit for a rechargeable LIR2032. With the LIR2032 it came with, leave it alone. If you fit an ordinary CR2032 instead, which must not be charged, the charging circuit must be taken off first. Follow a guide made for your exact board.</li>
+</ul>
+<p>The setup script adds <code>dtoverlay=i2c-rtc,ds1307</code> to <code>/boot/firmware/config.txt</code>, which makes the module the Pi's clock, and installs a service that sets the time from the module at boot. If you set up the Pi before this was added, run setup again and reboot. To check it:</p>
+<pre><code>cd /opt/nfc-player/current && python3 -m player.hw.check clock</code></pre>
+<p>It names the module and compares its time with the Pi's. The web remote's <strong>Setup</strong> page also lists it under the parts. A new module has no time until the internet sets it, or you set it in the player's settings (<strong>Date and time</strong>). From then on the player saves the internet's time to the module once it arrives, then every hour, and when the time is set by hand or the Pi shuts down. A DS1307 can gain or lose a few seconds a day; the hourly save corrects it while the player is online.</p>
+
+<h3>Start the player</h3>
+<pre><code>sudo systemctl start nfc-player</code></pre>
+<p>The display should show <strong>Place a card</strong>. To watch what the player is doing:</p>
+<pre><code>journalctl -u nfc-player -f</code></pre>
+
+<h2 id="music"><span class="step">Step 6</span>Add music</h2>
+<ol>
+  <li>With the Pi connected to the computer by its <strong>USB</strong> port, the display shows <strong>Connected to a computer</strong>. Push the knob.</li>
+  <li>A drive called <code>MUSIC</code> appears in your file manager. Copy albums onto it as <code>Artist/Album/tracks</code>, for example <code>Nina Simone/Pastel Blues/01 Be My Husband.flac</code>.</li>
+  <li>Put a <code>cover.jpg</code> in an album's folder to show its cover. Without one, the cover stored inside the tracks is used.</li>
+  <li>Eject <code>MUSIC</code> in your file manager. The player takes the drive back, checks it and rescans. If the screen stays on <strong>Transfer mode</strong> after ejecting, hold the knob for a second.</li>
+</ol>
+<p>FLAC, MP3, AAC/M4A, Ogg, Opus, WAV and AIFF are recognised. The player cannot play while the computer has the drive.</p>
+<h3>Albums, artists and lists</h3>
+<p>A card can be linked to any of three things:</p>
+<ul>
+  <li><strong>Album.</strong> Albums come from the tags inside the files, so a flat folder of mixed songs, such as <code>From iTunes</code>, splits into its real albums and plays them in track order. Files without tags fall back to the folders: the folder is the album and the folder above it is the artist.</li>
+  <li><strong>Artist.</strong> Every album by that artist, oldest first.</li>
+  <li><strong>List.</strong> A folder whose songs come from more than one album, played as it is in file name order. A folder that holds a single album is not offered as a list.</li>
+</ul>
+<div class="note"><p>An album is always the songs of one album <em>within one folder</em>. The same album split across two folders shows up twice.</p></div>
+<p>You can also add music over Wi-Fi from the <a href="#web">web remote</a>. USB is much faster for a large collection; the web page suits an album or two.</p>
+<div class="note"><p>Always eject before unplugging. An unplug mid-copy is repaired on the next start, but the file being copied will be lost.</p></div>
+<p>To confirm sound reaches the DAC once there is music on the drive:</p>
+<pre><code>sudo systemctl stop nfc-player && cd /opt/nfc-player/current && python3 -m player.hw.check audio; sudo systemctl start nfc-player</code></pre>
+
+<h2 id="use"><span class="step">Step 7</span>Use it</h2>
+<p>The <a href="manual/index.html">user manual</a> goes through every screen with pictures. In short:</p>
+<div class="table-wrap"><table>
+  <tr><th>You do</th><th>It does</th></tr>
+  <tr><td>Insert a new card</td><td>Asks whether to link an album, an artist or a list, then shows that list. Turn the knob to choose, push to link. It starts playing. Cards can also be linked from the <a href="#web">web remote</a>.</td></tr>
+  <tr><td>Insert a linked card</td><td>Plays its album, artist or list from where that card last stopped.</td></tr>
+  <tr><td>Remove the card</td><td>Pauses and remembers the position.</td></tr>
+  <tr><td>Turn the knob</td><td>Volume.</td></tr>
+  <tr><td>Push the knob, or play/pause</td><td>Pause and resume. After the album ends, plays it again.</td></tr>
+  <tr><td>Previous / next</td><td>Skip tracks. Previous restarts the track if more than 3 seconds in.</td></tr>
+  <tr><td>Hold previous / next</td><td>Rewind / fast-forward through the track while held, faster after 3 seconds. Fast-forward runs on into the next track; rewind stops at the start of the track.</td></tr>
+  <tr><td>Back, while playing</td><td>Shows the tracks of what is playing, with the current one marked. Turn the knob to choose, push to play it. Back again closes the list. Playback carries on while you browse.</td></tr>
+  <tr><td>Hold back for 2 seconds, while playing</td><td>Goes back to the start of the album, artist or list and plays it from the first track.</td></tr>
+  <tr><td>Hold the knob for 1 second</td><td>With a card in: link the card to something else, unlink it, or close. With no card: settings (Wi-Fi, volume limit, deleting music, the web address, restart).</td></tr>
+  <tr><td>Back</td><td>Leaves a menu or list.</td></tr>
+  <tr><td>Press power</td><td>Standby: remembers where the card stopped, stops playing, shows <strong>Going to sleep</strong> for a second and switches the screen off. Linux keeps running, so a card, any key or the knob wakes it at once; a card carries on where it stopped. The power light stays on. If the drive is connected to a computer, or the web page is uploading, it says so and stays on: eject or wait, then press power again.</td></tr>
+  <tr><td>Hold power for 2 seconds</td><td>Does the same, then shows <strong>Turning off</strong> while the Pi shuts down. When the screen and the power light go dark, the player is off and can be unplugged. Works from standby too.</td></tr>
+  <tr><td>Press power while it is off</td><td>Turns it on. The power light comes on within a couple of seconds, then the screen shows the logo until the player is ready, in about half a minute.</td></tr>
+</table></div>
+
+<h2 id="web"><span class="step">Step 8</span>Web remote</h2>
+<p>On any phone or computer on the same Wi-Fi, open:</p>
+<pre><code>http://nfcplayer.local</code></pre>
+<p>Nothing needs installing; the player serves the page itself.</p>
+<h3>Control</h3>
+<ul>
+  <li>The top panel shows what is playing, with previous, play/pause, next and a volume slider. It follows the knob and buttons, and they follow it.</li>
+  <li>Switch between <strong>Albums</strong>, <strong>Artists</strong> and <strong>Lists</strong> above the search box. Tap any row to play it, with or without a card in the slot.</li>
+  <li>The card still rules: inserting a linked card plays that card's album, and removing the card pauses whatever is playing.</li>
+  <li>An album started from the page does not change the place a card remembers. Put the card back in and it resumes where the card left off.</li>
+</ul>
+<h3>Link cards</h3>
+<ul>
+  <li>With a card in the slot, a line under the controls says whether it is linked, and each album, artist and list gets a <strong>Link card</strong> button.</li>
+  <li>Press <strong>Link card</strong> next to one. The card is linked and it starts playing, exactly as if you had linked it with the knob.</li>
+  <li><strong>Unlink card</strong> removes the link. Linking a card that already has an album simply replaces it.</li>
+</ul>
+<p>This means the player is fully usable before the display, knob and buttons are fitted: with only the DAC and reader connected, load music over USB or the page, link cards from the page, and control playback from it.</p>
+<h3>Upload</h3>
+<ol>
+  <li>Under <strong>Add music</strong>, press <strong>Choose folder</strong> and pick an album folder. It is copied with its name, so <code>Pastel Blues</code> becomes an album called Pastel Blues.</li>
+  <li>To file it under an artist, type the artist in <strong>Put inside</strong> first, for example <code>Nina Simone</code>. Picking a whole artist folder that contains album folders also works.</li>
+  <li>On an iPhone, which cannot pick folders, use <strong>Choose files</strong> and type the full folder in <strong>Put inside</strong>, for example <code>Nina Simone/Pastel Blues</code>.</li>
+  <li>Keep the page open until every file says <strong>done</strong>. The album appears in the list a few seconds after the last file.</li>
+</ol>
+<p>Music keeps playing during an upload. Only music and cover image files are accepted; anything else is skipped. Uploads are refused while the drive is connected to a computer over USB, and USB transfer waits until uploads finish.</p>
+<h3>Delete</h3>
+<ol>
+  <li>Press <strong>Files</strong> next to an album to see what is in it, with each file's size.</li>
+  <li>Press <strong>Delete</strong> next to a file to remove just that track or cover, or <strong>Delete whole album</strong> to remove the folder.</li>
+  <li>Confirm when asked. Deleting cannot be undone; there is no bin.</li>
+</ol>
+<ul>
+  <li>Deleting an album's last track removes the album, including its cover.</li>
+  <li>An album that shares its folder with other albums loses only its own tracks. Deleting a whole list removes the folder and every album in it. Artists have no <strong>Files</strong> button; delete their albums one by one.</li>
+  <li>An artist folder is removed once its last album is gone.</li>
+  <li>If the album is playing, it stops within a few seconds.</li>
+  <li>A card linked to a deleted album stays linked to nothing: the page says so, and you can link it to another album.</li>
+</ul>
+<div class="note">
+  <p><strong>There is no password.</strong> Anyone on your Wi-Fi can open the page, change what is playing, relink the card in the slot, and add or delete music. That is fine on a home network you trust; do not use it on shared or public Wi-Fi. To turn the page off, change <code>--web-port 80</code> to <code>--web-port 0</code> in the service (see <a href="#reference">Reference</a>).</p>
+  <p>The page cannot rename or move music. Do that over USB.</p>
+</div>
+
+<!-- front-board: written by NFC-Player-Case/guide.py from board.py and case.py -->
+<h2 id="board">Front board for the case</h2>
+<p>On the bench, the parts are wired straight to the DAC's pins as in step 5. In the case, a small board, 70 × 50 mm, takes the place of those jumper wires. It lies flat behind the front panel, behind the four keys, on a 1.3 mm printed spacer (see <a href="../NFC-Player-Case/NFC-Player-Assembly.html#held">how the keys are held</a>). The keys' tactile switches are soldered to its front. A 40-way ribbon joins its 40-pin header to the pins on top of the DAC, so it reaches every pin of the Pi. The screen, NFC reader, knob and power key each plug into a labelled pin header on it. It also carries the two diodes the power key needs, a transistor that lights the power key from 5 V, two resistors that keep that light and the screen dark after a shutdown, and, if you like, two small LEDs that light while the board is getting each supply from the Pi: orange for 3V3 and red for 5V. The board works without them.</p>
+<p>There are two ways to make it, with the same headers, switches and screw holes in the same places, so either fits the case the same way: <a href="#perfboard">wire it yourself on a bought perfboard</a>, or <a href="#pcb">order it as a printed circuit board</a>.</p>
+
+<h3 id="perfboard">Build it on perfboard</h3>
+<p>Everything here is through-hole and soldered by hand. Each wire runs on the back between two holes, and each joint has room around it.</p>
+<h4>What you need</h4>
+<ul>
+<li>A double-sided 70 × 50 mm perfboard with plated holes, the size sold as 5 × 7 cm: 24 × 18 holes 2.54 mm apart, a row of long pads across each end and a mounting hole in each corner. It is used whole. Its corner holes take the four M2 screws; they differ a little from maker to maker, so see <code>PERF_MOUNT</code> under <a href="../NFC-Player-Case/NFC-Player-Printing.html#measure">Measure first</a>.</li>
+<li>The parts in the table below. The 40-pin header must be a plain one, without the plastic shroud of a box header, which would cover the holes its wires need.</li>
+<li>Solid-core hookup wire, 26 or 28 AWG (about 0.4 mm copper), in the nine colours of the cut list below: a common 10-colour kit has them all. About 2.2 m in all. Solid wire stays where you bend it.</li>
+<li>Bare tinned wire for the ground bus and the links, or the legs you trim off the resistors.</li>
+<li>A soldering iron with a fine tip, 0.5–0.8 mm solder, flush cutters, a wire stripper, and a multimeter with a continuity beep. Something to hold the board, and a little tape or Blu Tack to hold parts while you turn it over.</li>
+</ul>
+<h4>Reading the drawings</h4>
+<p>The holes are named by row and column, as D-3: rows A at the bottom to T at the top (there is no I or O), and columns 1 to 24 counted from the left as you look at the back, the side the parts go on. Seen from the front, column 1 is on the right, so the front drawing is numbered the other way. Hold the board with the long pads at the left and right.</p>
+<figure><img src="../NFC-Player-Case/front-board/fab/perfboard-back.svg" alt="Back of the perfboard: the 40-pin header along the top, the key switches&#x27; legs across the middle, the headers for the leads and the small parts along the bottom, and coloured wires between them" style="display:block;width:100%;height:auto"><figcaption>The back: the parts, the headers and the wires. Each wire runs between two dots. The real wire can take any path that goes round the headers' plastic, not over it, since the leads' plugs sit there.</figcaption></figure>
+<figure><img src="../NFC-Player-Case/front-board/fab/perfboard-front.svg" alt="Front of the perfboard: four key switches across the middle, solder joints in two strips at the top and bottom, a ground bus along row C, and short coloured wire ends beside the pins" style="display:block;width:100%;height:auto"><figcaption>The front, which faces the panel: the switches, every solder joint, the bare links in grey, and each wire's own end in its colour, bent from its hole onto the pin beside it. The lighter green shows the openings in the spacer: on this side, joints and links go only there.</figcaption></figure>
+<h4>How each wire is joined</h4>
+<p>Every wire ends in a free hole right next to the pin it belongs to, never on the pin itself. Strip 3 mm from the end, push the bare end through that hole from the back, and on the front bend it towards the pin. Then solder the pin and the wire together, letting the solder bridge the short gap between them: one joint holds both. Where two wires meet at a pin, both ends go through the same hole. Keep the insulation right up to the board on the back, so no bare wire can touch a neighbouring pad. The wires to the key switches are the exception: they are soldered straight to the switch's leg on the back, where it comes through.</p>
+<h4 id="perfboard-cut">Cut the wires first</h4>
+<p>Every wire, by colour and length, so you can cut and strip them all before you start. Each length follows the wire's path in the drawings, with 3 mm stripped at each end and a little spare, rounded up to the next centimetre. Strip 3 mm from both ends of each piece. The steps below give each wire's length again, so you can match a piece to its place. Leave out the pieces marked optional light if you skip the two supply lights, and those marked only with the OLED if you use the screen.</p>
+<div class="table-wrap"><table><tr><th>Colour</th><th>For</th><th>Pieces</th><th>Length each</th></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#212529;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Black</td><td>Ground</td><td class="num">3</td><td class="num">30 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#212529;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Black</td><td>Ground</td><td class="num">3</td><td class="num">40 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#f08c00;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Orange</td><td>3.3 V</td><td class="num">1</td><td class="num">50 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#f08c00;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Orange</td><td>3.3 V</td><td class="num">1</td><td class="num">60 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#f08c00;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Orange</td><td>3.3 V, optional light</td><td class="num">1</td><td class="num">50 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#f08c00;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Orange</td><td>3.3 V, only with the OLED</td><td class="num">1</td><td class="num">80 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#e03131;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Red</td><td>5 V</td><td class="num">1</td><td class="num">60 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#e03131;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Red</td><td>5 V, optional light</td><td class="num">1</td><td class="num">70 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#40c057;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Green</td><td>Keys</td><td class="num">1</td><td class="num">40 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#40c057;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Green</td><td>Keys</td><td class="num">1</td><td class="num">60 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#40c057;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Green</td><td>Keys</td><td class="num">1</td><td class="num">90 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#40c057;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Green</td><td>Keys</td><td class="num">1</td><td class="num">110 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#ae3ec9;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Purple</td><td>NFC reader</td><td class="num">3</td><td class="num">70 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#ae3ec9;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Purple</td><td>NFC reader</td><td class="num">1</td><td class="num">110 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#1c7ed6;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Blue</td><td>Screen</td><td class="num">2</td><td class="num">40 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#1c7ed6;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Blue</td><td>Screen</td><td class="num">1</td><td class="num">50 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#1c7ed6;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Blue</td><td>Screen</td><td class="num">1</td><td class="num">70 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#1c7ed6;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Blue</td><td>Screen</td><td class="num">1</td><td class="num">90 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#1c7ed6;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Blue</td><td>Screen</td><td class="num">1</td><td class="num">100 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#f5c518;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Yellow</td><td>Knob</td><td class="num">3</td><td class="num">50 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#a5652e;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Brown</td><td>Power key</td><td class="num">2</td><td class="num">40 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#a5652e;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Brown</td><td>Power key</td><td class="num">1</td><td class="num">50 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#a5652e;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Brown</td><td>Power key</td><td class="num">1</td><td class="num">60 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#a5652e;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Brown</td><td>Power key</td><td class="num">1</td><td class="num">90 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#adb5bd;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Grey</td><td>OLED (only with the OLED)</td><td class="num">1</td><td class="num">60 mm</td></tr><tr><td><span style="display:inline-block;width:1.6em;height:0.6em;border-radius:0.3em;background:#adb5bd;border:1px solid #888;vertical-align:middle;margin-right:0.5em"></span>Grey</td><td>OLED (only with the OLED)</td><td class="num">1</td><td class="num">90 mm</td></tr><tr><td colspan="2"><strong>In all</strong></td><td class="num"><strong>36</strong></td><td></td></tr></table></div>
+<h4>Step by step</h4>
+<p>Each step has its own picture. The wires go on in layers, one job and one colour at a time, each picture showing that layer bright on top of the faint ones already fitted. After each layer, a beep test with the multimeter checks it before you go on: in each group, every pin named should beep to every other, and to nothing else nearby.</p>
+<h4 id="perfboard-step-1">Step 1: Key switches, on the front</h4>
+<p>Fit the four key switches on the front, legs in rows H and L, and solder them on the back. Their legs need opening out a little to reach the holes. Press each switch fully home, flat and square, since a tilted switch tilts its cap. Their legs are wired corner to corner, so it does not matter which way round a switch goes in.</p>
+<figure><img src="../NFC-Player-Case/front-board/fab/perfboard-step-01-switches.svg" alt="Step 1: Key switches, on the front" style="display:block;width:100%;height:auto"></figure>
+<div class="table-wrap"><table><tr><th>On the board</th><th>Part</th><th>Holes</th><th>Note</th></tr><tr><td>SW1</td><td>6 x 6 mm tactile switch, 5 mm tall</td><td>legs in H-24, H-22, L-24, L-22</td><td></td></tr><tr><td>SW2</td><td>6 x 6 mm tactile switch, 5 mm tall</td><td>legs in H-17, H-15, L-17, L-15</td><td></td></tr><tr><td>SW3</td><td>6 x 6 mm tactile switch, 5 mm tall</td><td>legs in H-10, H-8, L-10, L-8</td><td></td></tr><tr><td>SW4</td><td>6 x 6 mm tactile switch, 5 mm tall</td><td>legs in H-3, H-1, L-3, L-1</td><td></td></tr></table></div>
+<h4 id="perfboard-step-2">Step 2: Small parts, from the back</h4>
+<p>Fit the small parts from the back and solder them on the front. The resistors and diodes stand upright, and the transistor&#x27;s three legs go in a column. Mind the ones that only work one way round: each diode&#x27;s band at the bottom, the transistor&#x27;s flat face towards R1, and each LED&#x27;s long leg (the anode) in the lower hole. R3, D3, R4 and D4 are the two optional supply lights; leave them out if you like.</p>
+<figure><img src="../NFC-Player-Case/front-board/fab/perfboard-step-02-parts.svg" alt="Step 2: Small parts, from the back" style="display:block;width:100%;height:auto"></figure>
+<div class="table-wrap"><table><tr><th>On the board</th><th>Part</th><th>Holes</th><th>Note</th></tr><tr><td>D1</td><td>BAT43, DO-35</td><td>D-9 cathode, E-9 anode</td><td>upright, cathode band down, in the lower hole</td></tr><tr><td>D2</td><td>BAT43, DO-35</td><td>D-8 cathode, E-8 anode</td><td>upright, cathode band down, in the lower hole</td></tr><tr><td>R1</td><td>1 kΩ</td><td>D-6 and E-6</td><td>body over D-6</td></tr><tr><td>Q1</td><td>2N3904, TO-92</td><td>C-4 emitter, D-4 base, E-4 collector</td><td>legs in a column: emitter at the bottom, collector at the top; flat face towards R1</td></tr><tr><td>R2</td><td>220 Ω</td><td>D-2 and E-2</td><td>body over D-2</td></tr><tr><td>R3</td><td>1 kΩ</td><td>A-4 and B-4</td><td>optional, with D3; body over A-4</td></tr><tr><td>R5</td><td>2 kΩ</td><td>C-7 and D-7</td><td>keeps the power light off after a shutdown; body over C-7</td></tr><tr><td>R6</td><td>1 kΩ</td><td>B-24 and C-24</td><td>keeps the screen dark after a shutdown; body over B-24</td></tr><tr><td>D3</td><td>3 mm orange LED</td><td>B-6 cathode, A-6 anode</td><td>optional: lit while the board has 3.3 V. Long leg (anode) in the lower hole</td></tr><tr><td>R4</td><td>2.2 kΩ</td><td>B-3 and A-3</td><td>optional, with D4; body over B-3</td></tr><tr><td>D4</td><td>3 mm red LED</td><td>B-1 cathode, A-1 anode</td><td>optional: lit while the board has 5 V. Long leg (anode) in the lower hole</td></tr></table></div>
+<h4 id="perfboard-step-3">Step 3: Headers, from the back</h4>
+<p>Fit the headers from the back and solder them on the front: the five single-row headers along the bottom, and the plain 40-pin header along the top. J6 is only for the OLED, which takes the screen&#x27;s place; leave it out if you use the screen. Solder one pin, check the header sits flat and square, then do the rest. Then, on the front, trim every lead to 1.5 mm or less, so the joints fit in the openings in the spacer and the key carrier.</p>
+<figure><img src="../NFC-Player-Case/front-board/fab/perfboard-step-03-headers.svg" alt="Step 3: Headers, from the back" style="display:block;width:100%;height:auto"></figure>
+<div class="table-wrap"><table><tr><th>On the board</th><th>Part</th><th>Holes</th><th>Note</th></tr><tr><td>J1</td><td>2 x 20 straight pin header, plain (no shroud)</td><td>rows Q and R, columns 5 to 24; pin 1 in Q-5</td><td></td></tr><tr><td>J2</td><td>1 x 8 straight pin header</td><td>A-22 to A-15; pin 1 in A-15</td><td></td></tr><tr><td>J3</td><td>1 x 6 straight pin header</td><td>A-13 to A-8; pin 1 in A-8</td><td></td></tr><tr><td>J4</td><td>1 x 5 straight pin header</td><td>D-19 to D-15; pin 1 in D-15</td><td></td></tr><tr><td>J5</td><td>1 x 4 straight pin header</td><td>D-13 to D-10; pin 1 in D-10</td><td></td></tr><tr><td>J6</td><td>1 x 4 straight pin header</td><td>D-24 to D-21; pin 1 in D-21</td><td>only with the OLED, which takes the screen&#x27;s place</td></tr></table></div>
+<h4 id="perfboard-step-4">Step 4: Bare links and the ground bus, on the front</h4>
+<p>Make the bare links on the front, the grey lines in the picture. The ground bus is one bare wire along row C, from C-1 to C-24: solder it at both ends and wherever a link meets it. Then, with the multimeter on its beep setting, check there is no short between 3.3 V, 5 V and ground: J1 pins 1, 2 and 39, in holes Q-5, R-5 and Q-24.</p>
+<figure><img src="../NFC-Player-Case/front-board/fab/perfboard-step-04-links.svg" alt="Step 4: Bare links and the ground bus, on the front" style="display:block;width:100%;height:auto"></figure>
+<div class="table-wrap"><table><tr><th>Holes</th><th>Joins</th></tr><tr><td>C-24 to C-1</td><td>ground bus: one bare wire along the row</td></tr><tr><td>A-16 to C-16</td><td>J2 GND to the ground bus</td></tr><tr><td>A-13 to C-13</td><td>J3 GND to the ground bus</td></tr><tr><td>C-16 to D-16</td><td>J4 C to the ground bus</td></tr><tr><td>C-19 to D-19</td><td>J4 SW to the ground bus</td></tr><tr><td>C-11 to D-11</td><td>J5 GND to the ground bus</td></tr><tr><td>C-21 to D-21</td><td>J6 GND to the ground bus (only with the OLED)</td></tr><tr><td>D-10 to D-8</td><td>J5 KEY, D1, D2</td></tr><tr><td>D-7 to D-4</td><td>R5, R1, Q1</td></tr><tr><td>B-24 to B-22</td><td>R6</td></tr><tr><td>B-6 to C-6</td><td>D3 to the ground bus</td></tr><tr><td>A-6 to A-4</td><td>D3, R3</td></tr><tr><td>B-1 to C-1</td><td>D4 to the ground bus</td></tr><tr><td>A-3 to A-1</td><td>R4, D4</td></tr></table></div>
+<h4 id="perfboard-step-5">Step 5: Ground wires, on the back</h4>
+<p>The ground wires join J1&#x27;s ground pins, the ground leg of each key switch and the ground bus. Solder the wires to the switches&#x27; legs where they come through on the back.</p>
+<figure><img src="../NFC-Player-Case/front-board/fab/perfboard-step-05-wires-ground.svg" alt="Step 5: Ground wires, on the back" style="display:block;width:100%;height:auto"></figure>
+<div class="table-wrap"><table><tr><th>No.</th><th>Signal</th><th>From hole</th><th>Beside</th><th>To hole</th><th>Beside</th><th>Cut</th></tr><tr><td>1</td><td>GND</td><td>P-24</td><td>J1 pin 39</td><td>H-24</td><td>SW1 leg (ground)</td><td>30 mm</td></tr><tr><td>2</td><td>GND</td><td>H-24</td><td>SW1 leg (ground)</td><td>C-23</td><td>ground bus</td><td>40 mm</td></tr><tr><td>3</td><td>GND</td><td>P-17</td><td>J1 pin 25</td><td>H-17</td><td>SW2 leg (ground)</td><td>30 mm</td></tr><tr><td>4</td><td>GND</td><td>H-17</td><td>SW2 leg (ground)</td><td>H-10</td><td>SW3 leg (ground)</td><td>40 mm</td></tr><tr><td>5</td><td>GND</td><td>H-10</td><td>SW3 leg (ground)</td><td>H-3</td><td>SW4 leg (ground)</td><td>40 mm</td></tr><tr><td>6</td><td>GND</td><td>H-3</td><td>SW4 leg (ground)</td><td>C-3</td><td>ground bus</td><td>30 mm</td></tr></table></div>
+<p><strong>Beep test.</strong> J1 pin 25, J1 pin 39, ground bus, SW1 leg (ground), SW2 leg (ground), SW3 leg (ground) and SW4 leg (ground).</p>
+<h4 id="perfboard-step-6">Step 6: 3.3 V wires, on the back</h4>
+<p>3.3 V runs from J1 pins 17 and 1 to the screen, the NFC reader and the OLED. Two wires are dashed: the one to J6 is only for the OLED, and the one to R3 only for the optional orange light.</p>
+<figure><img src="../NFC-Player-Case/front-board/fab/perfboard-step-06-wires-3v3.svg" alt="Step 6: 3.3 V wires, on the back" style="display:block;width:100%;height:auto"></figure>
+<div class="table-wrap"><table><tr><th>No.</th><th>Signal</th><th>From hole</th><th>Beside</th><th>To hole</th><th>Beside</th><th>Cut</th></tr><tr><td>7</td><td>3V3</td><td>P-13</td><td>J1 pin 17</td><td>B-12</td><td>J3 VCC</td><td>60 mm</td></tr><tr><td>8</td><td>3V3</td><td>P-13</td><td>J1 pin 17</td><td>B-15</td><td>J2 VCC</td><td>50 mm</td></tr><tr><td>9</td><td>3V3 (only with the OLED)</td><td>P-5</td><td>J1 pin 1</td><td>E-22</td><td>J6 VCC</td><td>80 mm</td></tr><tr><td>10</td><td>3V3 (optional light)</td><td>P-5</td><td>J1 pin 1</td><td>B-5</td><td>R3 upper lead</td><td>50 mm</td></tr></table></div>
+<p><strong>Beep test.</strong> J1 pin 17, J2 VCC and J3 VCC; J1 pin 1, J6 VCC and R3 upper lead.</p>
+<h4 id="perfboard-step-7">Step 7: 5 V wires, on the back</h4>
+<p>5 V runs from J1 pin 2 to R2, for the power key&#x27;s light, and to the optional red light (dashed).</p>
+<figure><img src="../NFC-Player-Case/front-board/fab/perfboard-step-07-wires-5v.svg" alt="Step 7: 5 V wires, on the back" style="display:block;width:100%;height:auto"></figure>
+<div class="table-wrap"><table><tr><th>No.</th><th>Signal</th><th>From hole</th><th>Beside</th><th>To hole</th><th>Beside</th><th>Cut</th></tr><tr><td>11</td><td>5V</td><td>S-5</td><td>J1 pin 2</td><td>E-1</td><td>R2 upper lead</td><td>60 mm</td></tr><tr><td>12</td><td>5V (optional light)</td><td>S-5</td><td>J1 pin 2</td><td>B-2</td><td>R4 upper lead</td><td>70 mm</td></tr></table></div>
+<p><strong>Beep test.</strong> J1 pin 2, R2 upper lead and R4 upper lead.</p>
+<h4 id="perfboard-step-8">Step 8: Key switch wires, on the back</h4>
+<p>Each key&#x27;s wire runs from J1 to the other leg of its switch, diagonally across from its ground leg.</p>
+<figure><img src="../NFC-Player-Case/front-board/fab/perfboard-step-08-wires-keys.svg" alt="Step 8: Key switch wires, on the back" style="display:block;width:100%;height:auto"></figure>
+<div class="table-wrap"><table><tr><th>No.</th><th>Signal</th><th>From hole</th><th>Beside</th><th>To hole</th><th>Beside</th><th>Cut</th></tr><tr><td>13</td><td>PREV</td><td>P-8</td><td>J1 pin 7</td><td>L-22</td><td>SW1 leg (prev key)</td><td>60 mm</td></tr><tr><td>14</td><td>PLAY</td><td>P-10</td><td>J1 pin 11</td><td>L-15</td><td>SW2 leg (play key)</td><td>40 mm</td></tr><tr><td>15</td><td>NEXT</td><td>S-22</td><td>J1 pin 36</td><td>L-8</td><td>SW3 leg (next key)</td><td>90 mm</td></tr><tr><td>16</td><td>BACK</td><td>S-20</td><td>J1 pin 32</td><td>L-1</td><td>SW4 leg (back key)</td><td>110 mm</td></tr></table></div>
+<p><strong>Beep test.</strong> J1 pin 7 and SW1 leg (prev key); J1 pin 11 and SW2 leg (play key); J1 pin 36 and SW3 leg (next key); J1 pin 32 and SW4 leg (back key).</p>
+<h4 id="perfboard-step-9">Step 9: NFC reader wires, on the back</h4>
+<p>The NFC reader&#x27;s four signals, from J1 to J3.</p>
+<figure><img src="../NFC-Player-Case/front-board/fab/perfboard-step-09-wires-nfc.svg" alt="Step 9: NFC reader wires, on the back" style="display:block;width:100%;height:auto"></figure>
+<div class="table-wrap"><table><tr><th>No.</th><th>Signal</th><th>From hole</th><th>Beside</th><th>To hole</th><th>Beside</th><th>Cut</th></tr><tr><td>17</td><td>SCLK</td><td>P-16</td><td>J1 pin 23</td><td>B-8</td><td>J3 SCK</td><td>70 mm</td></tr><tr><td>18</td><td>MOSI</td><td>P-14</td><td>J1 pin 19</td><td>B-10</td><td>J3 MOSI</td><td>70 mm</td></tr><tr><td>19</td><td>MISO</td><td>P-15</td><td>J1 pin 21</td><td>B-9</td><td>J3 MISO</td><td>70 mm</td></tr><tr><td>20</td><td>NFC_CS</td><td>S-17</td><td>J1 pin 26</td><td>B-11</td><td>J3 SS</td><td>110 mm</td></tr></table></div>
+<p><strong>Beep test.</strong> J1 pin 23 and J3 SCK; J1 pin 19 and J3 MOSI; J1 pin 21 and J3 MISO; J1 pin 26 and J3 SS.</p>
+<h4 id="perfboard-step-10">Step 10: Screen wires, on the back</h4>
+<p>The screen&#x27;s six. R6, already joined to BL by a link, keeps the backlight off after a shutdown. Its clock (CLK) and data (DIN) carry on from the NFC reader&#x27;s SCK and MOSI pins, since the two share them; the other four come from J1.</p>
+<figure><img src="../NFC-Player-Case/front-board/fab/perfboard-step-10-wires-screen.svg" alt="Step 10: Screen wires, on the back" style="display:block;width:100%;height:auto"></figure>
+<div class="table-wrap"><table><tr><th>No.</th><th>Signal</th><th>From hole</th><th>Beside</th><th>To hole</th><th>Beside</th><th>Cut</th></tr><tr><td>21</td><td>SCLK</td><td>B-8</td><td>J3 SCK</td><td>B-18</td><td>J2 CLK</td><td>40 mm</td></tr><tr><td>22</td><td>MOSI</td><td>B-10</td><td>J3 MOSI</td><td>B-17</td><td>J2 DIN</td><td>40 mm</td></tr><tr><td>23</td><td>LCD_CS</td><td>S-16</td><td>J1 pin 24</td><td>B-19</td><td>J2 CS</td><td>90 mm</td></tr><tr><td>24</td><td>LCD_DC</td><td>S-15</td><td>J1 pin 22</td><td>B-20</td><td>J2 DC</td><td>100 mm</td></tr><tr><td>25</td><td>LCD_RST</td><td>P-11</td><td>J1 pin 13</td><td>B-21</td><td>J2 RST</td><td>70 mm</td></tr><tr><td>26</td><td>LCD_BL</td><td>P-21</td><td>J1 pin 33</td><td>B-22</td><td>J2 BL</td><td>50 mm</td></tr></table></div>
+<p><strong>Beep test.</strong> J1 pin 23, J2 CLK and J3 SCK; J1 pin 19, J2 DIN and J3 MOSI; J1 pin 24 and J2 CS; J1 pin 22 and J2 DC; J1 pin 13 and J2 RST; J1 pin 33 and J2 BL.</p>
+<h4 id="perfboard-step-11">Step 11: Knob wires, on the back</h4>
+<p>The knob&#x27;s three signals, from J1 to J4.</p>
+<figure><img src="../NFC-Player-Case/front-board/fab/perfboard-step-11-wires-knob.svg" alt="Step 11: Knob wires, on the back" style="display:block;width:100%;height:auto"></figure>
+<div class="table-wrap"><table><tr><th>No.</th><th>Signal</th><th>From hole</th><th>Beside</th><th>To hole</th><th>Beside</th><th>Cut</th></tr><tr><td>27</td><td>ENC_A</td><td>P-19</td><td>J1 pin 29</td><td>E-15</td><td>J4 A</td><td>50 mm</td></tr><tr><td>28</td><td>ENC_B</td><td>P-20</td><td>J1 pin 31</td><td>E-17</td><td>J4 B</td><td>50 mm</td></tr><tr><td>29</td><td>ENC_SW</td><td>P-23</td><td>J1 pin 37</td><td>E-18</td><td>J4 SW</td><td>50 mm</td></tr></table></div>
+<p><strong>Beep test.</strong> J1 pin 29 and J4 A; J1 pin 31 and J4 B; J1 pin 37 and J4 SW.</p>
+<h4 id="perfboard-step-12">Step 12: Power key wires, on the back</h4>
+<p>The power key: its wake line through D2, its off line through D1, and its light through R1, Q1 and R2. R5, already joined by a link, holds that light off after a shutdown.</p>
+<figure><img src="../NFC-Player-Case/front-board/fab/perfboard-step-12-wires-power.svg" alt="Step 12: Power key wires, on the back" style="display:block;width:100%;height:auto"></figure>
+<div class="table-wrap"><table><tr><th>No.</th><th>Signal</th><th>From hole</th><th>Beside</th><th>To hole</th><th>Beside</th><th>Cut</th></tr><tr><td>30</td><td>SCL</td><td>P-7</td><td>J1 pin 5</td><td>E-7</td><td>D2 anode</td><td>40 mm</td></tr><tr><td>31</td><td>POWER</td><td>S-13</td><td>J1 pin 18</td><td>E-10</td><td>D1 anode</td><td>90 mm</td></tr><tr><td>32</td><td>LIGHT</td><td>P-12</td><td>J1 pin 15</td><td>E-5</td><td>R1 upper lead</td><td>60 mm</td></tr><tr><td>33</td><td>LED_K</td><td>E-3</td><td>Q1 collector</td><td>E-13</td><td>J5 LED-</td><td>40 mm</td></tr><tr><td>34</td><td>LED_A</td><td>D-1</td><td>R2 lower lead</td><td>E-12</td><td>J5 LED+</td><td>50 mm</td></tr></table></div>
+<p><strong>Beep test.</strong> J1 pin 5 and D2 anode; J1 pin 18 and D1 anode; J1 pin 15 and R1 upper lead; J5 LED- and Q1 collector; J5 LED+ and R2 lower lead.</p>
+<h4 id="perfboard-step-13">Step 13: OLED wires, on the back</h4>
+<p>Only if you fit the OLED instead of the screen: its two signals. Its SCL carries on from D2&#x27;s pad, where the power key&#x27;s wire from J1 pin 5 already ends; that wire stays even without the OLED, since it also wakes the Pi from the power key.</p>
+<figure><img src="../NFC-Player-Case/front-board/fab/perfboard-step-13-wires-oled.svg" alt="Step 13: OLED wires, on the back" style="display:block;width:100%;height:auto"></figure>
+<div class="table-wrap"><table><tr><th>No.</th><th>Signal</th><th>From hole</th><th>Beside</th><th>To hole</th><th>Beside</th><th>Cut</th></tr><tr><td>35</td><td>SCL (only with the OLED)</td><td>E-7</td><td>D2 anode</td><td>E-23</td><td>J6 SCL</td><td>60 mm</td></tr><tr><td>36</td><td>SDA (only with the OLED)</td><td>P-6</td><td>J1 pin 3</td><td>E-24</td><td>J6 SDA</td><td>90 mm</td></tr></table></div>
+<p><strong>Beep test.</strong> J1 pin 5, D2 anode and J6 SCL; J1 pin 3 and J6 SDA.</p>
+<h4 id="perfboard-step-14">Step 14: Check it</h4>
+<p>Check it as for the printed board, in <a href="#board-check">the last two steps below</a>.</p>
+<p><code>front-board/perfboard.py</code> draws all this from the same numbers as the printed board and checks it: every signal joins exactly the pins it should, every wire ends beside its pin, every joint on the front sits over an opening in the spacer, and nothing touches the screws or stands in another part's way.</p>
+
+<h3 id="pcb">Or order it as a printed circuit board</h3>
+<p>The printed board's small parts are surface-mount, fitted by the board maker; you solder only the headers and the key switches. Its 40-pin header is a box header, whose notch only lets the ribbon's plug in one way.</p>
+<figure><img src="../NFC-Player-Case/front-board/fab/nfc-front-board-back.png" alt="Back of the front board: a 40-pin box header along the top, labelled pin headers for LCD, NFC, PWR, OLED and ENC, and small surface-mount diodes, resistors, a transistor and two LEDs marked 3V3 and 5V" style="display:block;width:100%;height:auto"><figcaption>The back of the board, where every part but the key switches goes. Seen from behind, so the keys read back, next, play, previous from left to right. The small parts at the lower left come fitted.</figcaption></figure>
+<figure><img src="../NFC-Player-Case/front-board/fab/nfc-front-board-front.png" alt="Front of the front board, marked This side towards the panel, with the four tactile switches" style="display:block;width:100%;height:auto"><figcaption>The front of the board, which faces the panel. Only the four key switches go on this side.</figcaption></figure>
+<p>The board is drawn in KiCad by <code>NFC-Player-Case/front-board/board.py</code> from the numbers in <code>case.py</code>, so it always matches the panel. Upload <a href="../NFC-Player-Case/front-board/fab/nfc-front-board-gerbers.zip">nfc-front-board-gerbers.zip</a> to any board maker (JLCPCB, PCBWay, Aisler and others). Choose 2 layers, 1.6 mm FR-4, any colour and any finish.</p>
+<p>To have the small parts fitted, turn on the maker's assembly service and choose assembly on the <strong>bottom</strong> side: the board's back, where the parts go, is KiCad's bottom. For JLCPCB, upload <code>nfc-front-board-jlc-bom.csv</code> as the BOM and <code>nfc-front-board-jlc-cpl.csv</code> as the placement (CPL) file. These two files are not in the repository: running <code>board.py</code> writes them into <code>NFC-Player-Case/front-board/fab/</code>, as the <a href="../NFC-Player-Case/README.md">case README</a> describes. The BOM gives an LCSC part number for each part, all from JLCPCB's basic range when this was written except the orange LED and the two diodes, extended parts that add a small one-off fee for each kind; if one is out of stock, pick another of the same value and package. In the placement preview, check each part sits on its pads and matches its outline on the board, above all the diodes, the LEDs and the transistor, which only work one way round. Boards drawn in KiCad often show a part turned 90° or 180° there, most often on the bottom side; turn any that are wrong in the preview before you order. Set-up fees make up most of the price, so assembly is only worth it for at least two boards: at the end of 2026, five boards with all their small parts fitted came to about US$50 before postage. The <a href="../NFC-Player-Case/front-board/fab/nfc-front-board-schematic.pdf">schematic</a> is a PDF, and the KiCad project in <code>NFC-Player-Case/front-board/</code> opens in KiCad 10 if you want to change anything.</p>
+<div class="table-wrap"><table><tr><th>On the board</th><th>Part</th><th>Qty</th><th>Fitted by</th><th>Note</th></tr><tr><td>J1</td><td>2 × 20 shrouded box header, 2.54 mm, straight</td><td class="num">1</td><td>You</td><td>Shrouded 2x20 box header, 2.54 mm</td></tr><tr><td>SW1, SW2, SW3, SW4</td><td>6 × 6 mm through-hole tactile switch, 5 mm tall (sold as 6x6x5 mm)</td><td class="num">4</td><td>You</td><td>6 x 6 mm through-hole tactile switch, 5 mm tall, on the side facing the panel</td></tr><tr><td>J2</td><td>1 × 8 straight pin header, 2.54 mm</td><td class="num">1</td><td>You</td><td>Straight pin header, 2.54 mm</td></tr><tr><td>J3</td><td>1 × 6 straight pin header, 2.54 mm</td><td class="num">1</td><td>You</td><td>Straight pin header, 2.54 mm</td></tr><tr><td>J5, J6</td><td>1 × 4 straight pin header, 2.54 mm</td><td class="num">2</td><td>You</td><td>Straight pin header, 2.54 mm</td></tr><tr><td>J4</td><td>1 × 5 straight pin header, 2.54 mm</td><td class="num">1</td><td>You</td><td>Straight pin header, 2.54 mm</td></tr><tr><td>D1, D2</td><td>BAT43W small-signal Schottky diode, SOD-123</td><td class="num">2</td><td>Board maker (LCSC C19167)</td><td>Small-signal Schottky diode, 30 V 200 mA, SOD-123. Cathode towards the key</td></tr><tr><td>R1</td><td>1 kΩ resistor, 0603</td><td class="num">1</td><td>Board maker (LCSC C21190)</td><td>Base resistor, 1 kΩ 1% 0603</td></tr><tr><td>R2</td><td>220 Ω resistor, 0603</td><td class="num">1</td><td>Board maker (LCSC C22962)</td><td>Sets the power light&#x27;s current, 220 Ω 1% 0603. If the button&#x27;s LED has its own resistor, R2 can stay (a little dimmer) or be bridged with solder</td></tr><tr><td>Q1</td><td>MMBT3904 NPN transistor, SOT-23</td><td class="num">1</td><td>Board maker (LCSC C20526)</td><td>NPN transistor, SOT-23. Switches the power light from 5 V</td></tr><tr><td>D3</td><td>Orange LED, 0603</td><td class="num">1</td><td>Board maker (LCSC C160478)</td><td>Orange LED, 0603 (Lite-On LTST-C191KFKT): lit while the board has 3.3 V</td></tr><tr><td>R3</td><td>1 kΩ resistor, 0603</td><td class="num">1</td><td>Board maker (LCSC C21190)</td><td>1 kΩ 1% 0603: about 1 mA through D3</td></tr><tr><td>D4</td><td>Red LED, 0603</td><td class="num">1</td><td>Board maker (LCSC C2286)</td><td>Red LED, 0603: lit while the board has 5 V</td></tr><tr><td>R4</td><td>2.2 kΩ resistor, 0603</td><td class="num">1</td><td>Board maker (LCSC C4190)</td><td>2.2 kΩ 1% 0603: about 1 mA through D4</td></tr><tr><td>R5</td><td>2 kΩ resistor, 0603</td><td class="num">1</td><td>Board maker (LCSC C22975)</td><td>2 kΩ 1% 0603: holds Q1, and so the power light, off while the Pi&#x27;s pin is released</td></tr><tr><td>R6</td><td>1 kΩ resistor, 0603</td><td class="num">1</td><td>Board maker (LCSC C21190)</td><td>1 kΩ 1% 0603: holds the screen&#x27;s backlight off while the Pi&#x27;s pin is released</td></tr></table></div>
+<ol>
+<li>The diodes, resistors, transistor and LEDs come fitted on the back. If the power key's LED has its own resistor (one rated 5 V or 6 V), R2 can stay, and the key lights a little dimmer; bridge R2's two pads with solder for full brightness.</li>
+<li>The pin headers and the 40-pin box header go on the back too: the side with the part labels. The front is marked <em>This side towards the panel</em>. Fit the box header with its notch where the board shows it, and hold each header square while you solder its first pin.</li>
+<li>On the front, trim every lead to 1.5 mm or less, so the joints fit in the openings in the spacer and the key carrier.</li>
+<li>Last, the four key switches on the front, in the squares marked for them. Push each fully home so it sits flat and square; a tilted switch tilts its cap. Solder them from the back, and trim their legs too.</li>
+<li id="board-check">With a multimeter, check there is no short between 3.3 V, 5 V and ground: pins 1, 2 and 6 of the 40-pin header.</li>
+<li>Plug the ribbon onto the DAC and power the Pi. If you fitted the two LEDs, both should light, orange for 3V3 and red for 5V. If one stays dark, unplug and look for a bad joint or a reversed ribbon before plugging anything else in.</li>
+</ol>
+
+<h3 id="board-leads">What plugs in where</h3>
+<div class="table-wrap"><table><tr><th>Header</th><th>For</th><th>Pins, from pin 1</th><th>Lead</th></tr><tr><td>J2 <strong>LCD</strong></td><td>Screen</td><td><code>1 VCC · 2 GND · 3 DIN · 4 CLK · 5 CS · 6 DC · 7 RST · 8 BL</code></td><td>The lead that comes with the Waveshare screen: its plug into the screen, its eight female ends onto these pins, by name.</td></tr><tr><td>J3 <strong>NFC</strong></td><td>NFC reader</td><td><code>1 SCK · 2 MISO · 3 MOSI · 4 SS · 5 VCC · 6 GND</code></td><td>Six female-to-female leads to the reader's pins of the same names. Leave its IRQ and RSTO pins free.</td></tr><tr><td>J5 <strong>PWR</strong></td><td>Power key</td><td><code>1 KEY · 2 GND · 3 LED+ · 4 LED-</code></td><td>Four wires soldered to the button. KEY and GND go to its switch tags (either way round); LED+ and LED− to its lamp tags, the right way round.</td></tr><tr><td>J6 <strong>OLED</strong></td><td>OLED (instead of the screen)</td><td><code>1 GND · 2 VCC · 3 SCL · 4 SDA</code></td><td>Only if you use the 0.91-inch OLED: four leads to the OLED's pins of the same names.</td></tr><tr><td>J4 <strong>ENC</strong></td><td>Knob (encoder)</td><td><code>1 A · 2 C · 3 B · 4 SW · 5 SW</code></td><td>A bare encoder: five wires soldered to it, ending in female leads. A, C and B are its three-pin side, C in the middle; the two SW pins are the push switch. The Fermion EC11 module: four female-to-female leads from its pins, A to A, GND to C, B to B and its C (the push switch) to pin 4 SW; its VCC needs 3.3 V, see below the table.</td></tr></table></div>
+<div class="note"><p><strong>Fermion EC11 module:</strong> its board has its own pull-up resistors, so its VCC pin must have power, or its A, B and push switch pins are joined through those resistors and the knob misreads. Give it 3.3 V, never 5 V: the Pi's pins take no more than 3.3 V. With the 2-inch screen, run a fifth lead from VCC to pin 2 (VCC, 3.3 V) of J6, which is free because the OLED is not fitted. With the OLED, use pin 1 of J2 instead. It turns about 20 clicks to a full turn, where the bare encoders turn 24.</p></div>
+<p>The keys need no leads: their switches are on the board. The keys and the knob only pull a pin to ground, and the Pi's own pull-ups hold them high. The power key reaches GPIO 24 and GPIO 3 through D1 and D2, exactly as in <a href="#w-buttons">step 5</a>. GPIO 22 still switches the light, through Q1, so nothing changes in the software or in <code>config.txt</code>.</p>
+<div class="note"><p>The 40-pin header sits straight in front of the Pi's header, the same way round: pin 1 on the right seen from the front, on the lower row. So the ribbon leaves the board, bends once and comes down onto the DAC's pins, with no twist or fold. The ribbon's red stripe marks pin 1 at both ends. On the printed board, pin 1 is at the triangle beside the box header, and its notch only lets the plug in one way. On the perfboard, pin 1 is hole Q-5, and the plain header has no notch, so check the plug sits on all 40 pins, stripe at Q-5. On the DAC there is no notch either, so check before you push it on: pin 1 is the corner pin with a square pad on the Pi, at the right-hand end seen from the front of the case, and with the Pi running it reads 3.3 V, while its neighbour across the header (pin 2) reads 5 V.</p></div>
+<p>Fitting the board in the case, and running the ribbon and leads, is in the <a href="../NFC-Player-Case/NFC-Player-Assembly.html#assembly">assembly guide</a>.</p>
+<!-- /front-board -->
+
+<h2 id="wifi">Changing Wi-Fi</h2>
+<p>The Wi-Fi icon in the corner of the screen shows the signal; struck through, the player is not on a network. To join a new network without a keyboard or SSH:</p>
+<ol>
+  <li>With no card in, hold the knob for 1 second and choose <strong>Wi-Fi</strong>, then <strong>Connect to a new network</strong>.</li>
+  <li>The player looks for networks, then leaves its own and starts a setup network called <strong>NFC Player Setup</strong>. The screen shows a password made up for this time only, and a code a phone camera can join from.</li>
+  <li>Join it on a phone. The Wi-Fi page usually opens by itself; otherwise open <code>http://10.42.0.1</code>.</li>
+  <li>Choose the network, type its password and press <strong>Connect</strong>. The screen says <strong>Connected to</strong> and the name when it has joined. If it cannot, the setup network comes back for another try.</li>
+</ol>
+<p>The <a href="manual/index.html#new-wifi">user manual</a> has the screens. How it works:</p>
+<ul>
+  <li>NetworkManager, which Raspberry Pi OS Bookworm and later use for Wi-Fi, does the work. <code>setup.sh</code> installs a small root helper, <code>/usr/local/sbin/nfc-player-wifi</code>, which is the only Wi-Fi command the player may run with <code>sudo</code>.</li>
+  <li>The Zero 2 W's radio cannot be on a network and offer one at the same time, so the player is off your network (and the web remote unreachable) while the setup network is up. It closes after 10 minutes if nobody uses it, or when you press back, and the player goes back to its saved network.</li>
+  <li>The new network is saved alongside the old ones in <code>/etc/NetworkManager/system-connections/</code>, readable only by root. The player program never stores the password. To forget a network: <code>sudo nmcli connection delete "Network name"</code>.</li>
+  <li>While the setup network is up, every web address a phone asks for points at the player, so phones open its Wi-Fi page by themselves. That only applies on the setup network (<code>/etc/NetworkManager/dnsmasq-shared.d/nfc-player.conf</code>).</li>
+</ul>
+<div class="note">
+  <p><strong>Why this is safe enough.</strong> The setup network uses WPA2 with a fresh 10-character random password that appears only on the player's screen, so joining it needs someone standing at the player. The page that accepts a network only answers phones on that setup network, and only while it is open; from your home network it refuses. The Wi-Fi password is sent over that encrypted link, then handed to the helper on its input rather than its command line. For a moment it does appear on NetworkManager's own command line on the Pi, which only matters if someone else already has a login on it.</p>
+</div>
+
+<h2 id="backup">Backups and updates</h2>
+<p>The music is one large file on the SD card (<code>/srv/nfc-player/music.img</code>), on the same card as the operating system. Ordinary updates leave it alone. A few things put it at risk, so back up before them.</p>
+<div class="table-wrap"><table>
+  <tr><th>What you do</th><th>Music safe?</th></tr>
+  <tr><td>Update the software with <code>apt</code></td><td>Yes</td></tr>
+  <tr><td>Update the player with <code>deploy.sh</code>, or from <strong>Firmware update</strong> in its settings</td><td>Yes</td></tr>
+  <tr><td>Run <code>setup.sh</code> again</td><td>Yes. It only creates the music drive if there is none.</td></tr>
+  <tr><td>Reflash the SD card</td><td><strong>No.</strong> Everything on the card is erased.</td></tr>
+  <tr><td>Lose power during an update, or the card fails</td><td><strong>Not guaranteed.</strong> The card's filesystem can be damaged.</td></tr>
+</table></div>
+
+<h3>Update the operating system</h3>
+<p>On the Pi, over SSH:</p>
+<pre><code>sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
+<ul>
+  <li>If it asks about <code>/etc/mpd.conf</code>, keep your current version. Setup wrote that file, and replacing it would point MPD away from the DAC and the music.</li>
+  <li>If it updates the kernel, reboot afterwards with <code>sudo reboot</code> and check the player comes back.</li>
+  <li>Use a steady power supply, and do not unplug the Pi while it is upgrading.</li>
+</ul>
+<p>Do not upgrade from one Raspberry Pi OS release to the next in place. Back up, reflash and restore instead (below); it is more reliable.</p>
+
+<h3>Back up</h3>
+<p>Two things are worth keeping: the music, and <code>state.json</code>, which records which card plays which album and where each one stopped. Run these in a terminal on your computer:</p>
+<pre><code>mkdir -p ~/nfc-player-backup &amp;&amp; rsync -a nfcplayer@nfcplayer.local:/mnt/music/ ~/nfc-player-backup/music/</code></pre>
+<pre><code>scp nfcplayer@nfcplayer.local:/var/lib/nfc-player/state.json ~/nfc-player-backup/</code></pre>
+<p>Over Wi-Fi the first command is slow for a large collection. For a big library, connect the Pi to the computer by USB instead, accept the transfer on the player, and copy the contents of <code>MUSIC</code> in your file manager.</p>
+<p>Your cards are not in the backup, but they do not need to be: each card only carries an ID, and <code>state.json</code> holds what that ID plays.</p>
+
+<h3>Reflash and restore</h3>
+<ol>
+  <li>Back up as above and check <code>~/nfc-player-backup</code> has your albums.</li>
+  <li>Flash the card again (<a href="#flash">step 1</a>), boot it (<a href="#boot">step 2</a>), fit the DAC if it is not already on, and install (<a href="#install">step 4</a>). Setup creates a new, empty music drive.</li>
+  <li>Put the card links back, from your computer:
+    <pre><code>scp ~/nfc-player-backup/state.json nfcplayer@nfcplayer.local:/tmp/state.json &amp;&amp; ssh -t nfcplayer@nfcplayer.local 'sudo systemctl stop nfc-player &amp;&amp; sudo cp /tmp/state.json /var/lib/nfc-player/state.json &amp;&amp; sudo chown nfc-player: /var/lib/nfc-player/state.json &amp;&amp; sudo systemctl start nfc-player'</code></pre>
+    <code>nfc-player</code> in the <code>chown</code> is the user the player runs as, made by setup, not your own username.
+  </li>
+  <li>Copy the music back by USB (<a href="#music">step 6</a>), dragging the contents of <code>~/nfc-player-backup/music</code> onto <code>MUSIC</code>. The web page can also do it but is slow for more than an album or two.</li>
+  <li>Open the web page and check the albums are listed and a card plays.</li>
+</ol>
+<div class="note"><p>Restoring <code>state.json</code> only helps if the albums are back under the same folder names, because cards are linked by folder path, or by album and artist name for an album inside a shared folder. If you rename albums, relink those cards.</p></div>
+
+<h3>Wear and spare cards</h3>
+<p>Playing music reads the card and rarely writes to it, so wear is low. Uploads and deletes write, as does saving card positions. A good A2-rated card should last years in this use. Keeping the backup above is the real protection; a spare card with the OS already flashed makes a failure a ten-minute swap.</p>
+
+<h2 id="trouble">Troubleshooting</h2>
+<div class="table-wrap"><table>
+  <tr><th>Symptom</th><th>Try</th></tr>
+  <tr><td><code>ssh nfcplayer.local</code> does not connect</td><td>Wait another minute. Check the Wi-Fi name and password set in Imager and that the network is 2.4 GHz. Find the Pi's address in your router and use that instead.</td></tr>
+  <tr><td>No DAC in <code>aplay -l</code></td><td>Reseat the DAC. Add <code>dtoverlay=rpi-dacpro</code> to the end of <code>/boot/firmware/config.txt</code>, reboot, run setup again.</td></tr>
+  <tr><td>Display stays dark</td><td>Recheck VCC, GND and BL. Check SPI is on: <code>ls /dev/spidev0.*</code> should list two devices.</td></tr>
+  <tr><td>Display lit but blank or garbled</td><td>Recheck DC, RST, DIN and CLK. Shorten the wires.</td></tr>
+  <tr><td>Display works alone but breaks when the reader is added</td><td>Check the reader's SS wire is on pin 26, not 24.</td></tr>
+  <tr><td>"PN532 not responding"</td><td>Check the two switches (1 off, 2 on), and that MISO and MOSI are not swapped.</td></tr>
+  <tr><td>Knob counts jump or go one way only</td><td>One of A or B is not reaching the Pi, or the common pin is not on ground. Recheck those three wires.</td></tr>
+  <tr><td>The player never shows "Connected to a computer"</td><td>Use the <strong>USB</strong> port, not <strong>PWR IN</strong>, with a data cable. Run <code>python3 -m player.hw.check usb</code>: it should say <code>configured</code>.</td></tr>
+  <tr><td>Power key shows <strong>Turning off</strong> but the Pi keeps running</td><td>The player is not allowed to shut the Pi down. Run <code>sudo /opt/nfc-player/current/system/setup.sh</code> again: it adds the permission. <code>journalctl -u nfc-player -n 50</code> shows the error.</td></tr>
+  <tr><td>Screen or power light stays on after <strong>Turning off</strong></td><td>Setup installs the step that switches both off at the end of a shutdown. Run <code>sudo /opt/nfc-player/current/system/setup.sh</code> again. If they still stay on, they are coming back on once the Pi releases its pins. For a lit, blank screen, fit a 1 kΩ resistor between its <code>BL</code> and <code>GND</code>. For the power light on a front board without R5 and R6 (printed boards before revision 5), fit a 2 kΩ resistor from Q1's base to ground, and the 1 kΩ between J2 <code>BL</code> and <code>GND</code> for the screen.</td></tr>
+  <tr><td>Power key turns the player off but not on</td><td>Check the diode to pin 5 (GPIO 3): stripe towards the key, and a Schottky type. The Pi must still have power; after a power cut it starts on its own when power returns.</td></tr>
+  <tr><td>Power light never comes on</td><td>Check the LED's direction (long leg towards pin 15) and that <code>gpio=22=op,dh</code> is in <code>/boot/firmware/config.txt</code>; run <code>sudo /opt/nfc-player/current/system/setup.sh</code> and reboot if it is not. <code>pinctrl set 22 op dh</code> should light it.</td></tr>
+  <tr><td>"Something went wrong" on the display</td><td>The message below it is the cause. The full detail is in <code>journalctl -u nfc-player -n 50</code>.</td></tr>
+  <tr><td><code>http://nfcplayer.local</code> does not open</td><td>Check the phone is on the same Wi-Fi as the Pi, and type <code>http://</code> in full. Some Android phones cannot find <code>.local</code> names: run <code>hostname -I</code> on the Pi and use that address instead, for example <code>http://192.168.1.42</code>. Check <code>journalctl -u nfc-player -n 50</code> for "Web remote on port 80".</td></tr>
+  <tr><td>Upload fails with a message about the drive</td><td>The drive is in use over USB, or could not be made writable. Eject it on your computer first. If it persists, run <code>sudo /usr/local/sbin/nfc-player-usb rw</code> on the Pi and read the error.</td></tr>
+  <tr><td>The Wi-Fi icon is struck through</td><td>The player is not on a network. Check the router is on and the network is 2.4 GHz, or join another from the player's settings (<a href="#wifi">Changing Wi-Fi</a>). <code>nmcli device status</code> on the Pi shows what <code>wlan0</code> is doing.</td></tr>
+  <tr><td>"Wi-Fi setup did not work"</td><td>The setup network could not start. Check NetworkManager is in charge of Wi-Fi (<code>nmcli device status</code> lists <code>wlan0</code>), run <code>sudo /opt/nfc-player/current/system/setup.sh</code> again to install the helper and its permission, and try <code>sudo /usr/local/sbin/nfc-player-wifi scan</code> to see the error.</td></tr>
+  <tr><td>The phone joins the setup network but no page opens</td><td>Open <code>http://10.42.0.1</code> in the phone's browser, with <code>http://</code> in full. If the phone switches back to another network because this one has no internet, tell it to stay connected.</td></tr>
+  <tr><td>Uploads are slow</td><td>The Zero 2 W's Wi-Fi manages a few megabytes per second at best. Use USB for big batches.</td></tr>
+  <tr><td>Card does nothing</td><td>Run the NFC check to see whether the reader sees it. Some bank-style and hotel cards use other standards and will not read.</td></tr>
+</table></div>
+
+<h2 id="reference">Reference</h2>
+<h3>Player options</h3>
+<p>Options go on the <code>ExecStart</code> line of the service. Edit it, then reload:</p>
+<pre><code>sudo nano /etc/systemd/system/nfc-player.service</code></pre>
+<pre><code>sudo systemctl daemon-reload && sudo systemctl restart nfc-player</code></pre>
+<div class="table-wrap"><table>
+  <tr><th>Option</th><th>Effect</th></tr>
+  <tr><td><code>--rotate 180</code></td><td>Turns the picture upside down.</td></tr>
+  <tr><td><code>--encoder-reverse</code></td><td>Swaps the knob's direction.</td></tr>
+  <tr><td><code>--web-port 80</code></td><td>Port for the web remote. <code>0</code> turns it off.</td></tr>
+</table></div>
+
+<h3 id="updating">Updating the code</h3>
+<p>A finished player updates itself over Wi-Fi: hold the knob with no card in, and choose <strong>Firmware update</strong>. It installs only releases signed by the project, keeps the version it had, and goes back to it if the new one does not start.</p>
+<p>An update replaces the player program only. It does not change the system files, services, permissions or boot settings that <code>setup.sh</code> installs. When a new version needs those, for example the clock settings on a player that shows <strong>Setup needed</strong>, run setup again from the installed copy, then reboot:</p>
+<pre><code>ssh -t nfcplayer.local 'sudo /opt/nfc-player/current/system/setup.sh'</code></pre>
+<pre><code>ssh nfcplayer.local 'sudo reboot'</code></pre>
+<p>While working on the code, copy your own version over instead. On macOS or Linux, from the project folder, <code>deploy.sh</code> copies it to <code>~/nfc-player</code> on the Pi. The player runs from <code>/opt/nfc-player</code>, so install the copy there and restart:</p>
+<pre><code>./deploy.sh</code></pre>
+<pre><code>ssh nfcplayer.local 'sudo /usr/local/sbin/nfc-player-update install-dir nfc-player && sudo systemctl restart nfc-player'</code></pre>
+<p>On a Pi that has not been set up yet, run <code>ssh -t nfcplayer.local 'cd nfc-player &amp;&amp; sudo system/setup.sh'</code> after <code>deploy.sh</code> instead. If <code>deploy.sh</code> reports that <code>rsync</code> is missing on the Pi, install it with <code>ssh nfcplayer.local 'sudo apt-get install -y rsync'</code> and run it again.</p>
+<p>To go back to the version before, run <code>sudo /usr/local/sbin/nfc-player-update rollback</code> on the Pi; <code>status</code> in place of <code>rollback</code> shows both versions.</p>
+
+<h3>Where things are</h3>
+<div class="table-wrap"><table>
+  <tr><th>On the Pi</th><th>What</th></tr>
+  <tr><td><code>/opt/nfc-player/current</code></td><td>The program. It links to <code>/opt/nfc-player/a</code> or <code>b</code>; an update goes into the other one.</td></tr>
+  <tr><td><code>~/nfc-player-X.Y.Z</code></td><td>The release unpacked for setup (<a href="#install">step 4</a>). It can be deleted once setup is done.</td></tr>
+  <tr><td><code>~/nfc-player</code></td><td>Only while working on the code: the copy <code>deploy.sh</code> sends, which is then installed into <code>/opt/nfc-player</code>.</td></tr>
+  <tr><td><code>/srv/nfc-player/music.img</code></td><td>The music drive (one big file).</td></tr>
+  <tr><td><code>/mnt/music</code></td><td>The same music as the player sees it, read-only.</td></tr>
+  <tr><td><code>/var/lib/nfc-player/state.json</code></td><td>Card links, resume positions, volume and its limit.</td></tr>
+  <tr><td><code>/etc/NetworkManager/system-connections/</code></td><td>Saved Wi-Fi networks, root only.</td></tr>
+  <tr><td><code>/etc/mpd.conf</code></td><td>MPD settings written by setup. The original is kept as <code>/etc/mpd.conf.dist</code>.</td></tr>
+  <tr><td><code>/boot/firmware/config.txt</code></td><td>Boot settings. Setup adds a block marked <code># nfc-player</code>.</td></tr>
+</table></div>
+
+<h3>In the project</h3>
+<div class="table-wrap"><table>
+  <tr><th>File</th><th>What</th></tr>
+  <tr><td><code>player/app.py</code></td><td>The player's behaviour.</td></tr>
+  <tr><td><code>player/ui/render.py</code></td><td>The screens.</td></tr>
+  <tr><td><code>player/main.py</code></td><td>Start-up and the pin numbers (<code>PINS</code>).</td></tr>
+  <tr><td><code>player/hw/</code></td><td>Drivers: <code>st7789.py</code>, <code>pn532.py</code>, <code>inputs.py</code>, <code>usb.py</code>, and <code>check.py</code> for the tests above.</td></tr>
+  <tr><td><code>player/web/</code></td><td>The web remote: <code>server.py</code> and the pages, <code>remote.html</code>, <code>setup.html</code> and <code>wifi.html</code>.</td></tr>
+  <tr><td><code>player/wifi.py</code></td><td>The Wi-Fi icon's signal, and the setup network for joining a new one.</td></tr>
+  <tr><td><code>system/</code></td><td><code>setup.sh</code>, the USB and Wi-Fi helpers, the service files and <code>nfc-player-screen-off</code>, which turns the screen off at the end of a shutdown.</td></tr>
+</table></div>
+<p>To try changes without the hardware, run the simulator on your computer: <code>.venv/bin/python -m player.main --sim</code> (on Windows, <code>.venv\Scripts\python</code>), then open <code>http://localhost:8137</code>. The web remote runs alongside it at <code>http://localhost:8080</code>.</p>
+
+<h3>Sources</h3>
+<ul>
+  <li><a href="https://thepihut.com/products/rotary-encoder-extras">Rotary Encoder + Extras at The Pi Hut</a>.</li>
+  <li><a href="https://thepihut.com/products/iqaudio-dac-pro">Raspberry Pi DAC Pro at The Pi Hut</a>.</li>
+  <li><a href="https://www.raspberrypi.com/software/operating-systems/">Raspberry Pi OS downloads</a>.</li>
+</ul>
+
+</main>
+</div>
+<script>
+document.querySelectorAll("pre").forEach((pre) => {
+  const b = document.createElement("button");
+  b.textContent = "Copy";
+  b.addEventListener("click", () => {
+    navigator.clipboard.writeText(pre.querySelector("code").textContent).then(() => {
+      b.textContent = "Copied";
+      setTimeout(() => (b.textContent = "Copy"), 1200);
+    });
+  });
+  pre.appendChild(b);
+});
+</script>
+</body>
+</html>

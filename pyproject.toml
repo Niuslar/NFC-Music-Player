@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nfc-player"
+dynamic = ["version"]
+description = "NFC card album player for Raspberry Pi Zero 2 W"
+requires-python = ">=3.11"
+dependencies = ["pillow>=10.1", "numpy", "python-mpd2>=3.1"]
+
+[project.optional-dependencies]
+dev = ["pytest", "mutagen", "qrcode"]  # mutagen: tags and covers in the simulator without MPD; qrcode: the Wi-Fi join code (optional)
+
+[tool.setuptools.packages.find]
+include = ["player*"]  # only the player; the case, docs, system files and tests are not packaged
+
+[tool.setuptools.package-data]
+"player.hw.sim" = ["*.html"]
+"player.web" = ["*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.dynamic]
+version = {attr = "player.__version__"}

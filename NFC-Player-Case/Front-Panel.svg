@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="260mm" height="115mm" viewBox="0 0 260 115">
+<title>NFC Player front panel, seen from the front. Millimetres.</title>
+<rect width="260" height="115" fill="#ffffff"/>
+
+<polygon points="28.5,75 233.5,75 236,72.5 236,22 235.95,21.22 235.8,20.45 235.54,19.7 235.2,19 234.76,18.35 234.24,17.76 233.65,17.24 233,16.8 232.3,16.46 231.55,16.2 230.78,16.05 230,16 32,16 31.22,16.05 30.45,16.2 29.7,16.46 29,16.8 28.35,17.24 27.76,17.76 27.24,18.35 26.8,19 26.46,19.7 26.2,20.45 26.05,21.22 26,22 26,72.5" fill="#1f2221" stroke="#222826" stroke-width="0.3" />
+<polygon points="68.33,52.7 68.76,52.66 69.17,52.53 69.55,52.33 69.89,52.06 70.16,51.72 70.36,51.34 70.49,50.93 70.53,50.5 70.53,40.5 70.49,40.07 70.36,39.66 70.16,39.28 69.89,38.94 69.55,38.67 69.17,38.47 68.76,38.34 68.33,38.3 58.33,38.3 57.9,38.34 57.49,38.47 57.11,38.67 56.77,38.94 56.5,39.28 56.3,39.66 56.17,40.07 56.13,40.5 56.13,50.5 56.17,50.93 56.3,51.34 56.5,51.72 56.77,52.06 57.11,52.33 57.49,52.53 57.9,52.66 58.33,52.7" fill="#ffffff" stroke="#222826" stroke-width="0.3" />
+<polygon points="86.11,52.7 86.54,52.66 86.95,52.53 87.33,52.33 87.67,52.06 87.94,51.72 88.14,51.34 88.27,50.93 88.31,50.5 88.31,40.5 88.27,40.07 88.14,39.66 87.94,39.28 87.67,38.94 87.33,38.67 86.95,38.47 86.54,38.34 86.11,38.3 76.11,38.3 75.68,38.34 75.27,38.47 74.89,38.67 74.55,38.94 74.28,39.28 74.08,39.66 73.95,40.07 73.91,40.5 73.91,50.5 73.95,50.93 74.08,51.34 74.28,51.72 74.55,52.06 74.89,52.33 75.27,52.53 75.68,52.66 76.11,52.7" fill="#ffffff" stroke="#222826" stroke-width="0.3" />
+<polygon points="103.89,52.7 104.32,52.66 104.73,52.53 105.11,52.33 105.45,52.06 105.72,51.72 105.92,51.34 106.05,50.93 106.09,50.5 106.09,40.5 106.05,40.07 105.92,39.66 105.72,39.28 105.45,38.94 105.11,38.67 104.73,38.47 104.32,38.34 103.89,38.3 93.89,38.3 93.46,38.34 93.05,38.47 92.67,38.67 92.33,38.94 92.06,39.28 91.86,39.66 91.73,40.07 91.69,40.5 91.69,50.5 91.73,50.93 91.86,51.34 92.06,51.72 92.33,52.06 92.67,52.33 93.05,52.53 93.46,52.66 93.89,52.7" fill="#ffffff" stroke="#222826" stroke-width="0.3" />
+<polygon points="121.67,52.7 122.1,52.66 122.51,52.53 122.89,52.33 123.23,52.06 123.5,51.72 123.7,51.34 123.83,50.93 123.87,50.5 123.87,40.5 123.83,40.07 123.7,39.66 123.5,39.28 123.23,38.94 122.89,38.67 122.51,38.47 122.1,38.34 121.67,38.3 111.67,38.3 111.24,38.34 110.83,38.47 110.45,38.67 110.11,38.94 109.84,39.28 109.64,39.66 109.51,40.07 109.47,40.5 109.47,50.5 109.51,50.93 109.64,51.34 109.84,51.72 110.11,52.06 110.45,52.33 110.83,52.53 111.24,52.66 111.67,52.7" fill="#ffffff" stroke="#222826" stroke-width="0.3" />
+<rect x="136.47" y="25.07" width="51.06" height="40.86" rx="5.23" fill="#3a3d3f" stroke="#5f6b66" stroke-width="0.15" />
+<rect x="140.9" y="29.5" width="42.2" height="32" rx="0.8" fill="#1d3138" stroke="#222826" stroke-width="0.3" />
+<polygon points="68.33,52.3 68.68,52.27 69.02,52.16 69.33,52 69.6,51.77 69.83,51.5 69.99,51.19 70.1,50.85 70.13,50.5 70.13,40.5 70.1,40.15 69.99,39.81 69.83,39.5 69.6,39.23 69.33,39 69.02,38.84 68.68,38.73 68.33,38.7 58.33,38.7 57.98,38.73 57.64,38.84 57.33,39 57.06,39.23 56.83,39.5 56.67,39.81 56.56,40.15 56.53,40.5 56.53,50.5 56.56,50.85 56.67,51.19 56.83,51.5 57.06,51.77 57.33,52 57.64,52.16 57.98,52.27 58.33,52.3" fill="#c3c7ca" stroke="#222826" stroke-width="0.3" />
+<polygon points="86.11,52.3 86.46,52.27 86.8,52.16 87.11,52 87.38,51.77 87.61,51.5 87.77,51.19 87.88,50.85 87.91,50.5 87.91,40.5 87.88,40.15 87.77,39.81 87.61,39.5 87.38,39.23 87.11,39 86.8,38.84 86.46,38.73 86.11,38.7 76.11,38.7 75.76,38.73 75.42,38.84 75.11,39 74.84,39.23 74.61,39.5 74.45,39.81 74.34,40.15 74.31,40.5 74.31,50.5 74.34,50.85 74.45,51.19 74.61,51.5 74.84,51.77 75.11,52 75.42,52.16 75.76,52.27 76.11,52.3" fill="#c3c7ca" stroke="#222826" stroke-width="0.3" />
+<polygon points="103.89,52.3 104.24,52.27 104.58,52.16 104.89,52 105.16,51.77 105.39,51.5 105.55,51.19 105.66,50.85 105.69,50.5 105.69,40.5 105.66,40.15 105.55,39.81 105.39,39.5 105.16,39.23 104.89,39 104.58,38.84 104.24,38.73 103.89,38.7 93.89,38.7 93.54,38.73 93.2,38.84 92.89,39 92.62,39.23 92.39,39.5 92.23,39.81 92.12,40.15 92.09,40.5 92.09,50.5 92.12,50.85 92.23,51.19 92.39,51.5 92.62,51.77 92.89,52 93.2,52.16 93.54,52.27 93.89,52.3" fill="#c3c7ca" stroke="#222826" stroke-width="0.3" />
+<polygon points="121.67,52.3 122.02,52.27 122.36,52.16 122.67,52 122.94,51.77 123.17,51.5 123.33,51.19 123.44,50.85 123.47,50.5 123.47,40.5 123.44,40.15 123.33,39.81 123.17,39.5 122.94,39.23 122.67,39 122.36,38.84 122.02,38.73 121.67,38.7 111.67,38.7 111.32,38.73 110.98,38.84 110.67,39 110.4,39.23 110.17,39.5 110.01,39.81 109.9,40.15 109.87,40.5 109.87,50.5 109.9,50.85 110.01,51.19 110.17,51.5 110.4,51.77 110.67,52 110.98,52.16 111.32,52.27 111.67,52.3" fill="#c3c7ca" stroke="#222826" stroke-width="0.3" />
+<circle cx="213" cy="45.5" r="3.65" fill="#ffffff" stroke="#222826" stroke-width="0.3"/>
+<circle cx="213" cy="45.5" r="15" fill="none" stroke="#5f6b66" stroke-width="0.2"/>
+<circle cx="40" cy="45.5" r="6.1" fill="#ffffff" stroke="#222826" stroke-width="0.3"/>
+<polygon points="203.79,59.22 222.21,59.22 222.21,49.6 229.55,49.6 229.55,41.4 222.21,41.4 222.21,31.78 203.79,31.78 203.79,41.4 196.45,41.4 196.45,49.6 203.79,49.6" fill="none" stroke="#5f6b66" stroke-width="0.15" stroke-dasharray="1 0.7"/>
+<circle cx="200.3" cy="45.5" r="1.27" fill="none" stroke="#5f6b66" stroke-width="0.15"/>
+<circle cx="225.7" cy="45.5" r="1.27" fill="none" stroke="#5f6b66" stroke-width="0.15"/>
+<circle cx="33" cy="66" r="1.65" fill="#ffffff" stroke="#222826" stroke-width="0.3"/>
+<circle cx="33" cy="66" r="3" fill="none" stroke="#5f6b66" stroke-width="0.15"/>
+<circle cx="33" cy="25" r="1.65" fill="#ffffff" stroke="#222826" stroke-width="0.3"/>
+<circle cx="33" cy="25" r="3" fill="none" stroke="#5f6b66" stroke-width="0.15"/>
+<circle cx="229" cy="66" r="1.65" fill="#ffffff" stroke="#222826" stroke-width="0.3"/>
+<circle cx="229" cy="66" r="3" fill="none" stroke="#5f6b66" stroke-width="0.15"/>
+<circle cx="229" cy="25" r="1.65" fill="#ffffff" stroke="#222826" stroke-width="0.3"/>
+<circle cx="229" cy="25" r="3" fill="none" stroke="#5f6b66" stroke-width="0.15"/>
+<line x1="23" y1="45.5" x2="239" y2="45.5" stroke="#5f6b66" stroke-width="0.15" stroke-dasharray="2 1 0.4 1"/>
+<line x1="26" y1="15" x2="26" y2="7.8" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="236" y1="15" x2="236" y2="7.8" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="26" y1="9" x2="236" y2="9" stroke="#5f6b66" stroke-width="0.2" />
+<polygon points="26,9 27.4,9.63 27.4,8.37" fill="#5f6b66"/>
+<polygon points="236,9 234.6,8.37 234.6,9.63" fill="#5f6b66"/>
+<text x="131" y="8" font-size="3" text-anchor="middle" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">210</text>
+<line x1="237" y1="75" x2="246.2" y2="75" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="237" y1="16" x2="246.2" y2="16" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="245" y1="75" x2="245" y2="16" stroke="#5f6b66" stroke-width="0.2" />
+<polygon points="245,75 245.63,73.6 244.37,73.6" fill="#5f6b66"/>
+<polygon points="245,16 244.37,17.4 245.63,17.4" fill="#5f6b66"/>
+<text x="246.5" y="45.5" font-size="3" text-anchor="middle" fill="#222826" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif" transform="rotate(-90 246.5 45.5)">59</text>
+<line x1="26" y1="82" x2="229" y2="82" stroke="#5f6b66" stroke-width="0.2" />
+<line x1="33" y1="76" x2="33" y2="82" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="33" y1="81.1" x2="33" y2="82.9" stroke="#222826" stroke-width="0.25" />
+<text x="33" y="86" font-size="3" text-anchor="middle" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">7</text>
+<line x1="40" y1="76" x2="40" y2="82" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="40" y1="81.1" x2="40" y2="82.9" stroke="#222826" stroke-width="0.25" />
+<text x="40" y="86" font-size="3" text-anchor="middle" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">14</text>
+<line x1="63.33" y1="76" x2="63.33" y2="82" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="63.33" y1="81.1" x2="63.33" y2="82.9" stroke="#222826" stroke-width="0.25" />
+<text x="63.33" y="86" font-size="3" text-anchor="middle" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">37.33</text>
+<line x1="81.11" y1="76" x2="81.11" y2="82" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="81.11" y1="81.1" x2="81.11" y2="82.9" stroke="#222826" stroke-width="0.25" />
+<text x="81.11" y="86" font-size="3" text-anchor="middle" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">55.11</text>
+<line x1="98.89" y1="76" x2="98.89" y2="82" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="98.89" y1="81.1" x2="98.89" y2="82.9" stroke="#222826" stroke-width="0.25" />
+<text x="98.89" y="86" font-size="3" text-anchor="middle" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">72.89</text>
+<line x1="116.67" y1="76" x2="116.67" y2="82" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="116.67" y1="81.1" x2="116.67" y2="82.9" stroke="#222826" stroke-width="0.25" />
+<text x="116.67" y="86" font-size="3" text-anchor="middle" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">90.67</text>
+<line x1="162" y1="76" x2="162" y2="82" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="162" y1="81.1" x2="162" y2="82.9" stroke="#222826" stroke-width="0.25" />
+<text x="162" y="86" font-size="3" text-anchor="middle" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">136</text>
+<line x1="200.3" y1="76" x2="200.3" y2="82" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="200.3" y1="81.1" x2="200.3" y2="82.9" stroke="#222826" stroke-width="0.25" />
+<text x="200.3" y="86" font-size="3" text-anchor="middle" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">174.3</text>
+<line x1="213" y1="76" x2="213" y2="82" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="213" y1="81.1" x2="213" y2="82.9" stroke="#222826" stroke-width="0.25" />
+<text x="213" y="86" font-size="3" text-anchor="middle" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">187</text>
+<line x1="225.7" y1="76" x2="225.7" y2="82" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="225.7" y1="81.1" x2="225.7" y2="82.9" stroke="#222826" stroke-width="0.25" />
+<text x="225.7" y="86" font-size="3" text-anchor="middle" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">199.7</text>
+<line x1="229" y1="76" x2="229" y2="82" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="229" y1="81.1" x2="229" y2="82.9" stroke="#222826" stroke-width="0.25" />
+<line x1="229" y1="82.9" x2="229" y2="87" stroke="#a9b1ad" stroke-width="0.15" />
+<text x="229" y="89.6" font-size="3" text-anchor="middle" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">203</text>
+<line x1="19" y1="75" x2="19" y2="25" stroke="#5f6b66" stroke-width="0.2" />
+<line x1="25" y1="66" x2="19" y2="66" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="18.1" y1="66" x2="19.9" y2="66" stroke="#222826" stroke-width="0.25" />
+<text x="17.2" y="67.05" font-size="3" text-anchor="end" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">9</text>
+<line x1="25" y1="45.5" x2="19" y2="45.5" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="18.1" y1="45.5" x2="19.9" y2="45.5" stroke="#222826" stroke-width="0.25" />
+<text x="17.2" y="46.55" font-size="3" text-anchor="end" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">29.5</text>
+<line x1="25" y1="25" x2="19" y2="25" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="18.1" y1="25" x2="19.9" y2="25" stroke="#222826" stroke-width="0.25" />
+<text x="17.2" y="26.05" font-size="3" text-anchor="end" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">50</text>
+<text x="26" y="103.5" font-size="2.8" text-anchor="start" fill="#5f6b66" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">Centre line 29.5. Power key hole 12.2. Dashed circles: the 30 mm knob and 6 mm screw heads.</text>
+<text x="26" y="107.5" font-size="2.8" text-anchor="start" fill="#5f6b66" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">Screen window 42.2 × 32 at the glass, opening out at 45° and rounded (2 radius) to 51.06 × 40.86 at the face.</text>
+<text x="26" y="111.5" font-size="2.8" text-anchor="start" fill="#5f6b66" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">Dashed outline: the Fermion encoder module, if fitted, behind the panel, with its two M3 pilots (2.55 mm, 2.6 deep from the inside).</text>
+</svg>

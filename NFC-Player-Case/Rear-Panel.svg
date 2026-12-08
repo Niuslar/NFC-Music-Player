@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="260mm" height="111mm" viewBox="0 0 260 111">
+<title>NFC Player rear panel, seen from behind. Millimetres from its left edge as you look at it.</title>
+<rect width="260" height="111" fill="#ffffff"/>
+
+<polygon points="28.5,75 233.5,75 236,72.5 236,22 235.95,21.22 235.8,20.45 235.54,19.7 235.2,19 234.76,18.35 234.24,17.76 233.65,17.24 233,16.8 232.3,16.46 231.55,16.2 230.78,16.05 230,16 32,16 31.22,16.05 30.45,16.2 29.7,16.46 29,16.8 28.35,17.24 27.76,17.76 27.24,18.35 26.8,19 26.46,19.7 26.2,20.45 26.05,21.22 26,22 26,72.5" fill="#3b403e" stroke="#222826" stroke-width="0.3" />
+<circle cx="166.08" cy="51.3" r="5.5" fill="#ffffff" stroke="#222826" stroke-width="0.3"/>
+<circle cx="180.08" cy="51.3" r="5.5" fill="#ffffff" stroke="#222826" stroke-width="0.3"/>
+<circle cx="200.08" cy="54.8" r="4" fill="#ffffff" stroke="#222826" stroke-width="0.3"/>
+<rect x="180.98" y="60" width="10" height="8" rx="0" fill="#ffffff" stroke="#222826" stroke-width="0.3" />
+<rect x="131" y="28" width="5" height="3" rx="0" fill="#ffffff" stroke="#222826" stroke-width="0.3" />
+<rect x="121" y="28" width="5" height="3" rx="0" fill="#ffffff" stroke="#222826" stroke-width="0.3" />
+<rect x="111" y="28" width="5" height="3" rx="0" fill="#ffffff" stroke="#222826" stroke-width="0.3" />
+<rect x="101" y="28" width="5" height="3" rx="0" fill="#ffffff" stroke="#222826" stroke-width="0.3" />
+<rect x="91" y="28" width="5" height="3" rx="0" fill="#ffffff" stroke="#222826" stroke-width="0.3" />
+<rect x="81" y="28" width="5" height="3" rx="0" fill="#ffffff" stroke="#222826" stroke-width="0.3" />
+<rect x="71" y="28" width="5" height="3" rx="0" fill="#ffffff" stroke="#222826" stroke-width="0.3" />
+<rect x="61" y="28" width="5" height="3" rx="0" fill="#ffffff" stroke="#222826" stroke-width="0.3" />
+<circle cx="33" cy="66" r="1.65" fill="#ffffff" stroke="#222826" stroke-width="0.3"/>
+<circle cx="33" cy="25" r="1.65" fill="#ffffff" stroke="#222826" stroke-width="0.3"/>
+<circle cx="229" cy="66" r="1.65" fill="#ffffff" stroke="#222826" stroke-width="0.3"/>
+<circle cx="229" cy="25" r="1.65" fill="#ffffff" stroke="#222826" stroke-width="0.3"/>
+<line x1="26" y1="15" x2="26" y2="7.8" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="236" y1="15" x2="236" y2="7.8" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="26" y1="9" x2="236" y2="9" stroke="#5f6b66" stroke-width="0.2" />
+<polygon points="26,9 27.4,9.63 27.4,8.37" fill="#5f6b66"/>
+<polygon points="236,9 234.6,8.37 234.6,9.63" fill="#5f6b66"/>
+<text x="131" y="8" font-size="3" text-anchor="middle" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">210</text>
+<line x1="237" y1="75" x2="246.2" y2="75" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="237" y1="16" x2="246.2" y2="16" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="245" y1="75" x2="245" y2="16" stroke="#5f6b66" stroke-width="0.2" />
+<polygon points="245,75 245.63,73.6 244.37,73.6" fill="#5f6b66"/>
+<polygon points="245,16 244.37,17.4 245.63,17.4" fill="#5f6b66"/>
+<text x="246.5" y="45.5" font-size="3" text-anchor="middle" fill="#222826" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif" transform="rotate(-90 246.5 45.5)">59</text>
+<line x1="26" y1="82" x2="229" y2="82" stroke="#5f6b66" stroke-width="0.2" />
+<line x1="33" y1="76" x2="33" y2="82" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="33" y1="81.1" x2="33" y2="82.9" stroke="#222826" stroke-width="0.25" />
+<text x="33" y="86" font-size="3" text-anchor="middle" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">7</text>
+<line x1="166.08" y1="76" x2="166.08" y2="82" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="166.08" y1="81.1" x2="166.08" y2="82.9" stroke="#222826" stroke-width="0.25" />
+<text x="166.08" y="86" font-size="3" text-anchor="middle" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">140.08</text>
+<line x1="180.08" y1="76" x2="180.08" y2="82" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="180.08" y1="81.1" x2="180.08" y2="82.9" stroke="#222826" stroke-width="0.25" />
+<text x="180.08" y="86" font-size="3" text-anchor="middle" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">154.08</text>
+<line x1="185.98" y1="76" x2="185.98" y2="82" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="185.98" y1="81.1" x2="185.98" y2="82.9" stroke="#222826" stroke-width="0.25" />
+<line x1="185.98" y1="82.9" x2="185.98" y2="87" stroke="#a9b1ad" stroke-width="0.15" />
+<text x="185.98" y="89.6" font-size="3" text-anchor="middle" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">159.98</text>
+<line x1="200.08" y1="76" x2="200.08" y2="82" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="200.08" y1="81.1" x2="200.08" y2="82.9" stroke="#222826" stroke-width="0.25" />
+<text x="200.08" y="86" font-size="3" text-anchor="middle" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">174.08</text>
+<line x1="229" y1="76" x2="229" y2="82" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="229" y1="81.1" x2="229" y2="82.9" stroke="#222826" stroke-width="0.25" />
+<text x="229" y="86" font-size="3" text-anchor="middle" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">203</text>
+<line x1="19" y1="75" x2="19" y2="51.3" stroke="#5f6b66" stroke-width="0.2" />
+<line x1="25" y1="64" x2="19" y2="64" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="18.1" y1="64" x2="19.9" y2="64" stroke="#222826" stroke-width="0.25" />
+<text x="17.2" y="65.05" font-size="3" text-anchor="end" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">11</text>
+<line x1="25" y1="54.8" x2="19" y2="54.8" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="18.1" y1="54.8" x2="19.9" y2="54.8" stroke="#222826" stroke-width="0.25" />
+<text x="17.2" y="55.85" font-size="3" text-anchor="end" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">20.2</text>
+<line x1="25" y1="51.3" x2="19" y2="51.3" stroke="#a9b1ad" stroke-width="0.2" />
+<line x1="18.1" y1="51.3" x2="19.9" y2="51.3" stroke="#222826" stroke-width="0.25" />
+<text x="17.2" y="52.35" font-size="3" text-anchor="end" fill="#222826" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">23.7</text>
+<text x="26" y="107" font-size="2.8" text-anchor="start" fill="#5f6b66" font-weight="400" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">Holes Ø11 for the DAC's RCA sockets, Ø8 for its headphone socket. Micro-USB hole 10 × 8, in line with the Pi's USB port, with a block inside under it for a cable tie.</text>
+</svg>

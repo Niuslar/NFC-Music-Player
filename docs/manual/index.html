@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFC Album Player — user manual</title>
+<meta name="description" content="How to use the NFC Album Player: cards, the knob and keys, adding music, the web remote and the Setup page.">
+<style>
+  :root {
+    --bg: #faf9f6; --panel: #ffffff; --ink: #1d1c1a; --dim: #66635d; --line: #e2dfd8; --accent: #b86e12;
+    --code-bg: #f1eee8; --warn-bg: #fdf3e0; --warn-line: #e8b860; --ok-bg: #e9f5ee; --ok-line: #7dbf98;
+    --bezel: #2a2a2e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151517; --panel: #1e1e21; --ink: #ecebe6; --dim: #a09d96; --line: #333338; --accent: #e8a33d;
+      --code-bg: #26262a; --warn-bg: #2e2616; --warn-line: #7a5d1f; --ok-bg: #17271f; --ok-line: #2f6b4b;
+      --bezel: #000;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 -apple-system, "Segoe UI", system-ui, sans-serif; }
+  .layout { display: grid; grid-template-columns: 210px minmax(0, 800px); gap: 48px; max-width: 1120px; margin: 0 auto; padding: 40px 20px 96px; }
+  nav { position: sticky; top: 24px; align-self: start; font-size: 14px; }
+  nav strong { display: block; margin-bottom: 8px; }
+  nav a { display: block; color: var(--dim); text-decoration: none; padding: 3px 0; }
+  nav a:hover { color: var(--accent); }
+  nav hr { border: 0; border-top: 1px solid var(--line); margin: 10px 0; }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 24px 16px 64px; }
+    nav { position: static; margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+    nav strong, nav hr { display: none; }
+  }
+  h1 { font-size: 34px; line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.02em; }
+  h2 { font-size: 24px; margin: 56px 0 12px; padding-top: 20px; border-top: 1px solid var(--line); letter-spacing: -0.01em; }
+  h3 { font-size: 18px; margin: 30px 0 8px; }
+  .lede { color: var(--dim); font-size: 18px; margin: 0 0 24px; }
+  a { color: var(--accent); }
+  p, li { max-width: 70ch; }
+  li { margin: 4px 0; }
+  code { font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 12px 0; }
+  pre code { background: none; padding: 0; }
+  kbd { font: 600 13px/1 -apple-system, system-ui, sans-serif; border: 1px solid var(--line); border-bottom-width: 2px; background: var(--panel); border-radius: 5px; padding: 2px 6px; white-space: nowrap; }
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; color: var(--dim); font-weight: 600; white-space: nowrap; }
+  td:first-child { white-space: nowrap; }
+  .note, .ok { border-radius: 8px; padding: 12px 16px; margin: 16px 0; border: 1px solid; }
+  .note { background: var(--warn-bg); border-color: var(--warn-line); }
+  .ok { background: var(--ok-bg); border-color: var(--ok-line); }
+  .note p, .ok p { margin: 4px 0; }
+  figure { margin: 20px 0; }
+  figcaption { color: var(--dim); font-size: 14px; margin-top: 8px; max-width: 70ch; }
+  img { display: block; max-width: 100%; height: auto; }
+  .shot { border-radius: 10px; border: 1px solid var(--line); }
+  /* Screens from the player, shown in a dark bezel like the real display. */
+  .screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; margin: 18px 0; }
+  .screens figure { margin: 0; }
+  .lcd { background: var(--bezel); padding: 8px; border-radius: 10px; }
+  .lcd img { width: 100%; border-radius: 3px; }
+  .oled { background: var(--bezel); padding: 10px; border-radius: 8px; }
+  .oled img { width: 100%; image-rendering: pixelated; }
+  .side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  @media (max-width: 640px) { .side { grid-template-columns: minmax(0, 1fr); } }
+  .steps { padding-left: 22px; }
+  .steps li { margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <strong>User manual</strong>
+  <a href="#controls">The controls</a>
+  <a href="#power">On and off</a>
+  <a href="#first-card">Link a new card</a>
+  <a href="#playing">Playing</a>
+  <a href="#tracks">Choose a track</a>
+  <a href="#card-menu">Change a card</a>
+  <a href="#settings">Wi-Fi and settings</a>
+  <a href="#music">Add music over USB</a>
+  <a href="#remote">Web remote</a>
+  <a href="#setup">Setup page</a>
+  <a href="#oled">Small OLED screen</a>
+  <a href="#messages">Messages</a>
+  <a href="#reference">Quick reference</a>
+  <hr>
+  <a href="../../index.html">Project home</a>
+  <a href="../index.html">Electronics guide</a>
+  <a href="../../NFC-Player-Case/NFC-Player-Printing.html">3D printing guide</a>
+  <a href="../../NFC-Player-Case/NFC-Player-Assembly.html">Assembly guide</a>
+</nav>
+<main>
+
+<h1>NFC Album Player</h1>
+<p class="lede">User manual. Each album is a card: put a card in the slot and its album plays, take it out and it pauses. This page shows what you will see on the player and what each control does.</p>
+
+<div class="note">
+  <p><strong>About the pictures.</strong> Every screen below was taken from the player's browser simulator, which draws exactly what the real display shows. The music is the demo library of generated tones, so track names are numbers like <em>0300</em>. If you are building the player, the <a href="../index.html">electronics guide</a> covers the wiring and installation.</p>
+</div>
+
+<h2 id="controls">The controls</h2>
+<figure>
+  <img class="shot" src="simulator.png" width="1340" height="592" alt="The simulator's front panel: the screen on the left showing the album Small Hours by Mika Tane, track 2 of 3; a large knob on the right, and below it five keys: previous, play/pause, next, back, and a red power key">
+  <figcaption>The front panel as drawn by the simulator. On the real player the card slot is on the lid.</figcaption>
+</figure>
+<div class="table-wrap">
+<table>
+  <tr><th>Control</th><th>What it is for</th></tr>
+  <tr><td><strong>Card slot</strong></td><td>Put a card in to play it. Take it out to pause.</td></tr>
+  <tr><td><strong>Knob</strong></td><td>Turn for volume, or to move through a list. Push to pause and resume, or to choose. Hold for 1 second for the card menu, or for settings when there is no card in the slot.</td></tr>
+  <tr><td><strong>⏮ Previous</strong></td><td>Back a track. Hold to rewind.</td></tr>
+  <tr><td><strong>⏯ Play / pause</strong></td><td>Pause and resume.</td></tr>
+  <tr><td><strong>⏭ Next</strong></td><td>Forward a track. Hold to fast-forward.</td></tr>
+  <tr><td><strong>↩ Back</strong></td><td>Show the track list, or leave a list or menu. Hold for 2 seconds to start from the first track.</td></tr>
+  <tr><td><strong>⏻ Power</strong></td><td>Standby, and back again at once. Hold for 2 seconds to turn the player right off.</td></tr>
+</table>
+</div>
+
+<h2 id="power">Turning it on and off</h2>
+<div class="screens">
+  <figure><div class="lcd"><img src="logo.png" width="320" height="240" alt="Screen: a card with radio waves, NFC Player, Starting…"></div><figcaption>Starting. The power light comes on within a couple of seconds and the logo stays up until the player is ready, in about half a minute.</figcaption></figure>
+  <figure><div class="lcd"><img src="idle.png" width="320" height="240" alt="Screen: Place a card, to start playing"></div><figcaption>Ready. Put a card in.</figcaption></figure>
+  <figure><div class="lcd"><img src="turning-off.png" width="320" height="240" alt="Screen: Turning off"></div><figcaption>After holding power for 2 seconds. When the screen and the power light go dark the player is off and can be unplugged.</figcaption></figure>
+</div>
+<ul>
+  <li><strong>Standby:</strong> press power. The player remembers where the card stopped and stops playing. The screen says <strong>Going to sleep</strong> for a second, then shows the <a href="#clock">date and time</a>. If the player does not know the time, or the clock on standby is switched off, it goes dark instead. The power light stays on.</li>
+  <li><strong>By itself:</strong> with no card in the slot, and no key pressed or knob turned for 10 minutes, the player goes on standby the same way. It does not while music plays from the web page, while music is being copied from a computer, or during an update.</li>
+  <li><strong>To wake it,</strong> put a card in, or press power or any other key, or turn the knob. It is back at once, with no waiting for it to start. A card carries on where it stopped. A key or the knob only wakes it, so nothing changes while the screen is dark. Playing something from the web page wakes it too.</li>
+  <li><strong>To turn it right off,</strong> hold power for 2 seconds, in standby or not. The screen shows <strong>Turning off</strong> while the Pi shuts down. Wait for the screen and the power light to go dark before unplugging.</li>
+  <li><strong>To turn it on</strong> after that, press power. It shows the logo until it is ready, in about half a minute. If it is plugged in for the first time, it starts on its own.</li>
+  <li>If the music drive is connected to a computer, or the web page is uploading music, the player says so and stays on. Eject the drive or wait for the upload, then press power again.</li>
+</ul>
+
+<h2 id="first-card">Link a new card</h2>
+<p>A blank card does not play anything until you tell it what to play. You can link it to one of three things:</p>
+<ul>
+  <li><strong>Album</strong>: one album.</li>
+  <li><strong>Artist</strong>: every album by that artist, oldest first.</li>
+  <li><strong>List</strong>: a <a href="#lists">list you made on the web remote</a>, or a folder of songs from more than one album, played in file name order. This choice appears only when there is at least one list.</li>
+</ul>
+<ol class="steps">
+  <li>Put the blank card in the slot. The player asks what to link it to.</li>
+  <li>Turn the knob to <strong>Album</strong>, <strong>Artist</strong> or <strong>List</strong> and push it.</li>
+  <li>Turn the knob to choose (albums are in A to Z order) and push it.</li>
+  <li>Choose what happens when the card goes back in: <strong>Carry on where it left off</strong> (the usual choice, already highlighted) or <strong>Always start over</strong>. Push the knob. The card is linked and starts playing straight away.</li>
+</ol>
+<div class="screens">
+  <figure><div class="lcd"><img src="new-card.png" width="320" height="240" alt="Screen: Link this card to; Album, 7 albums; Artist, 5 artists"></div><figcaption>1. A new card in the slot.</figcaption></figure>
+  <figure><div class="lcd"><img src="choose-album.png" width="320" height="240" alt="Screen: Choose an album for this card, with Small Hours by Mika Tane highlighted"></div><figcaption>2. Choosing an album. The bar on the right shows where you are in a long list.</figcaption></figure>
+  <figure><div class="lcd"><img src="choose-artist.png" width="320" height="240" alt="Screen: Choose an artist for this card, listing artists with their album and track counts"></div><figcaption>Or choosing an artist.</figcaption></figure>
+  <figure><div class="lcd"><img src="link-start.png" width="320" height="240" alt="Screen: When the card goes back in; Carry on where it left off, highlighted; Always start over"></div><figcaption>3. Where the card starts next time.</figcaption></figure>
+</div>
+<p>Press back at any step to go back one screen. Cards can also be linked from the <a href="#remote">web remote</a>.</p>
+
+<h2 id="playing">Playing</h2>
+<p>Put a linked card in the slot and it plays from where that card last stopped. Each card remembers its own place, so you can swap between albums and pick each one up again. A card set to <strong>Always start over</strong> plays from the first track every time instead. Two cards linked to the same music can be set differently.</p>
+<div class="screens">
+  <figure><div class="lcd"><img src="playing.png" width="320" height="240" alt="Now playing screen: cover, track 0300, album Small Hours, artist Mika Tane, a progress bar, 0:04 of 0:20, track 1 of 3"></div><figcaption>Now playing: cover, track, album, artist, time and which track of how many.</figcaption></figure>
+  <figure><div class="lcd"><img src="volume.png" width="320" height="240" alt="Volume screen: the number 37 over a row of bars that grow taller to the right, the first six lit"></div><figcaption>Turning the knob fills the screen with the volume, until a moment after the knob stops.</figcaption></figure>
+  <figure><div class="lcd"><img src="paused.png" width="320" height="240" alt="Now playing screen with Paused in place of the track count"></div><figcaption>Paused.</figcaption></figure>
+  <figure><div class="lcd"><img src="scanning.png" width="320" height="240" alt="Now playing screen with Fast forward under the progress bar"></div><figcaption>Holding next to fast-forward.</figcaption></figure>
+</div>
+<div class="table-wrap">
+<table>
+  <tr><th>To</th><th>Do this</th></tr>
+  <tr><td>Change the volume</td><td>Turn the knob, with or without a card in the slot.</td></tr>
+  <tr><td>Pause or resume</td><td>Push the knob or press play/pause. Taking the card out also pauses.</td></tr>
+  <tr><td>Next track</td><td>Press next.</td></tr>
+  <tr><td>Previous track</td><td>Press previous. More than 3 seconds into a track, this goes to the start of the track instead; press again for the one before.</td></tr>
+  <tr><td>Rewind or fast-forward</td><td>Hold previous or next. It speeds up after 3 seconds. Fast-forward runs on into the next track; rewind stops at the start of the track.</td></tr>
+  <tr><td>Start from the beginning</td><td>Hold back for 2 seconds. The album, artist or list plays from its first track.</td></tr>
+  <tr><td>Play it again after it ends</td><td>Push the knob or press play/pause.</td></tr>
+</table>
+</div>
+
+<h2 id="tracks">Choose a track</h2>
+<div class="side">
+  <div>
+    <p>While something is playing, press <strong>back</strong> to see its tracks. The one playing is marked <em>Playing now</em>.</p>
+    <ul>
+      <li>Turn the knob to a track and push it to play it.</li>
+      <li>Press back again to close the list.</li>
+    </ul>
+    <p>Music keeps playing while you look.</p>
+  </div>
+  <figure><div class="lcd"><img src="tracks.png" width="320" height="240" alt="Track list for Small Hours: 1. 0300, marked Playing now; 2. 0415; 3. 0530"></div></figure>
+</div>
+
+<h2 id="card-menu">Change or unlink a card</h2>
+<div class="side">
+  <div>
+    <p>With the card in the slot, <strong>hold the knob</strong> for the card menu:</p>
+    <ul>
+      <li><strong>Link to something else</strong> takes you through the same steps as a new card.</li>
+      <li><strong>Always start over</strong> switches between <em>On</em> (the card always plays from the first track) and <em>Off</em> (it carries on where it left off). It changes only this card.</li>
+      <li><strong>Unlink this card</strong> makes it blank again.</li>
+      <li><strong>Close</strong>, or press back, leaves the menu.</li>
+    </ul>
+  </div>
+  <figure><div class="lcd"><img src="menu.png" width="320" height="240" alt="Card menu titled Small Hours: Link to something else, Always start over, Unlink this card, Close"></div></figure>
+</div>
+
+<h2 id="settings">Wi-Fi and settings</h2>
+<h3>The Wi-Fi icon</h3>
+<div class="side">
+  <div>
+    <p>The icon in the top right corner of the screen shows how well the player hears your Wi-Fi: the more lit curves, the stronger the signal. One lit dot is a weak signal.</p>
+    <p>When it is <strong>struck through</strong>, the player is not on a network. When there is no icon at all, Wi-Fi is <a href="#wifi-off">switched off</a> in the settings. Cards, the knob and the keys still work as normal; only the <a href="#remote">web remote</a> needs Wi-Fi.</p>
+    <p>On the <a href="#oled">small OLED screen</a> the icon is left out of lists, where there is no room for it.</p>
+  </div>
+  <figure><div class="lcd"><img src="no-wifi.png" width="320" height="240" alt="Screen: Place a card, with a struck-through Wi-Fi icon in the top right corner"></div><figcaption>No Wi-Fi.</figcaption></figure>
+</div>
+
+<h3>Settings</h3>
+<div class="side">
+  <div>
+    <p>With <strong>no card in the slot</strong>, hold the knob for 1 second. Turn to choose, push to open, and press back to go back.</p>
+    <ul>
+      <li><strong>Wi-Fi</strong> shows the network the player is on and lets you <a href="#new-wifi">connect it to a new one</a>, <a href="#wifi-off">switch Wi-Fi off</a>, or <a href="#wifi-off">turn the web remote off</a>.</li>
+      <li><strong>Volume limit</strong> sets the loudest the player can go, from the knob or the web remote.</li>
+      <li><strong>Date and time</strong> sets <a href="#clock">the clock</a>: from the internet or by hand, the time zone, and how it is shown.</li>
+      <li><strong>Manage music</strong> <a href="#manage">deletes albums, artists, lists or songs</a> from the player itself, with no computer or Wi-Fi.</li>
+      <li><strong>About this player</strong> shows the web remote's address, the amount of music and the free space.</li>
+      <li><strong>Firmware update</strong> checks for a newer version of the player program over Wi-Fi. The screen shows <strong>Checking for updates…</strong>. If there is a newer version, it shows its number and asks: choose <strong>Update to …&nbsp;now</strong> to download and install it, or <strong>Not now</strong> to go back to the settings and update another time. While it updates, the screen shows the download, then <strong>Installing</strong>, and the player restarts by itself. Only updates signed by the project are installed. If a new version does not start properly, the player goes back to the one it had.</li>
+      <li><strong>Restart the player</strong> starts the player program again. Cards remember their places.</li>
+    </ul>
+    <p>Putting a card in leaves the settings and plays it.</p>
+  </div>
+  <figure><div class="lcd"><img src="settings.png" width="320" height="240" alt="Settings: Wi-Fi, Home, good signal; Volume limit, No limit; Date and time, Time from the internet, London; Manage music; About this player"></div></figure>
+</div>
+
+<h3 id="new-wifi">Connect to a new Wi-Fi network</h3>
+<p>Use this when you move the player to another house, change your router, or change your Wi-Fi password. You need a phone (or a laptop).</p>
+<ol class="steps">
+  <li>Take out any card, hold the knob for 1 second, and choose <strong>Wi-Fi</strong>, then <strong>Connect to a new network</strong>.</li>
+  <li>The player leaves its current network and starts its own, called <strong>NFC Player Setup</strong>. The screen shows its password, made up fresh each time.</li>
+  <li>On the phone, join <strong>NFC Player Setup</strong>. The quickest way is to point the phone's camera at the code on the screen; or choose it in the phone's Wi-Fi settings and type the password.</li>
+  <li>Most phones then open the player's Wi-Fi page by themselves. If yours does not, open a browser and go to <code>http://10.42.0.1</code>. The phone may warn that this network has no internet: that is expected, stay connected.</li>
+  <li>Choose your network from the list (or type its name), type its password and press <strong>Connect</strong>.</li>
+  <li>The phone drops off the setup network and the player joins yours. Its screen says <strong>Connected to</strong> and the network's name. Push the knob to finish.</li>
+</ol>
+<div class="screens">
+  <figure><div class="lcd"><img src="settings-wifi.png" width="320" height="240" alt="Wi-Fi: Home, good signal. Wi-Fi, On; Connect to a new network; Show web player, On; Back"></div><figcaption>1. The Wi-Fi page in settings.</figcaption></figure>
+  <figure><div class="lcd"><img src="wifi-join.png" width="320" height="240" alt="A QR code, then: Join this Wi-Fi, NFC Player Setup; Password h4rq7mtz2e; Then open 10.42.0.1; Back to cancel"></div><figcaption>2. Join this network from the phone. The password here is only an example.</figcaption></figure>
+  <figure><div class="lcd"><img src="wifi-joined.png" width="320" height="240" alt="Screen: Connected to Upstairs. The web remote is at http://nfcplayer.local. Push the knob to finish."></div><figcaption>3. Joined.</figcaption></figure>
+</div>
+<ul>
+  <li><strong>Wrong password, or the network was not found?</strong> The player says so at the bottom of the screen and starts its setup network again with the same password. Join it again on the phone and try once more.</li>
+  <li><strong>Changed your mind?</strong> Press back. The player closes its setup network and goes back to the network it was on.</li>
+  <li>The setup network closes by itself after 10 minutes if nobody uses it.</li>
+  <li>The player's Wi-Fi works with 2.4 GHz networks only. The new network is remembered, as well as the old ones; the player joins whichever is in range.</li>
+</ul>
+<div class="note">
+  <p><strong>Is it safe?</strong> The setup network is protected by a password that is made up fresh each time and shown only on the player's screen, so only someone standing at the player can join it. The page that takes your Wi-Fi password only works for phones on that network, and only while it is open. The password travels over that protected link and is saved by the Pi's network manager in a file only the system can read; the player program does not keep a copy.</p>
+</div>
+
+<h3 id="wifi-off">Switching Wi-Fi and the web remote off</h3>
+<p>The Wi-Fi page in settings has two switches. Push the knob on one to change it; the line under it (or, on the small OLED screen, the word at the end of the row) says whether it is on or off. Both are kept when the player is turned off or restarted.</p>
+<ul>
+  <li><strong>Wi-Fi</strong> switches the player's Wi-Fi off altogether. It makes no attempt to connect, even after a restart, and the Wi-Fi icon disappears from the screen. Cards, the knob and the keys work as normal. Push it again to switch Wi-Fi back on; the player joins a saved network if one is in range. <strong>Connect to a new network</strong> and <strong>Show web player</strong> are hidden while Wi-Fi is off.</li>
+  <li><strong>Show web player</strong> turns the <a href="#remote">web remote</a> on or off, while Wi-Fi stays on. When it is off, the page only says that it is turned off, and nobody on the network can play, upload or delete music from a browser. Connecting to a new network still works.</li>
+</ul>
+
+<h3>Volume limit and About</h3>
+<div class="screens">
+  <figure><div class="lcd"><img src="volume-limit.png" width="320" height="240" alt="Volume limit: No limit, chosen now; Up to 90; Up to 80; Up to 70; Up to 60"></div><figcaption>Volume limit. If the volume is above the new limit, it comes down to it.</figcaption></figure>
+  <figure><div class="lcd"><img src="about.png" width="320" height="240" alt="About this player: Wi-Fi network and signal, web remote address and IP address, number of albums and free space"></div><figcaption>About this player. Use the number address if a phone cannot open the <code>.local</code> one.</figcaption></figure>
+</div>
+
+<h3 id="clock">Date and time</h3>
+<div class="screens">
+  <figure><div class="lcd"><img src="standby-clock.png" width="320" height="240" alt="Standby: the time, 14:05, large, with Wednesday 2 December 2026 under it"></div><figcaption>Standby shows the date and time.</figcaption></figure>
+  <figure><div class="lcd"><img src="clock-settings.png" width="320" height="240" alt="Date and time: Set automatically, On; Set the date and time; Time zone, London; 24-hour clock, On; Clock on standby, On"></div><figcaption>Settings, then Date and time.</figcaption></figure>
+  <figure><div class="lcd"><img src="set-time.png" width="320" height="240" alt="Set the date and time: 2 Dec 2026 and 14:05, with the day picked out"></div><figcaption>Setting the time by hand.</figcaption></figure>
+</div>
+<p>The time is at the top centre of every screen. On the small OLED it goes there only where the top line is free, and while music plays it is at the end of the first line. On standby the screen shows the date and time in soft colours. When the player is on Wi-Fi it sets the time from the internet by itself; there is nothing to set up. An optional <a href="../#w-clock">clock module</a>, which is not part of the standard build, keeps the time with no Wi-Fi and through power cuts. If the player cannot know the time (no internet, no clock module, and not set by hand), it shows no clock rather than a wrong one, and standby is dark.</p>
+<p>Settings, then <strong>Date and time</strong>. The line at the top says where the time comes from.</p>
+<ul>
+  <li><strong>Set automatically</strong>: on, the time comes from the internet. Switch it off to keep a time you set by hand.</li>
+  <li><strong>Set the date and time</strong>: turn the knob to change the day, push for the month, then the year, hour and minute. A push on the minute sets the time; back goes to the part before, and back on the day leaves without changing anything. Setting the time by hand switches <strong>Set automatically</strong> off.</li>
+  <li><strong>Time zone</strong>: choose the part of the world, then the place. Summer time follows by itself.</li>
+  <li><strong>24-hour clock</strong>: on shows 14:05, off shows 2:05 pm.</li>
+  <li><strong>Clock on standby</strong>: off, standby leaves the screen dark, as before.</li>
+</ul>
+<div class="note" id="clock-setup">
+  <p><strong>Setup needed.</strong> A player that got the clock through <strong>Firmware update</strong> shows this for <strong>Set automatically</strong>, <strong>Set the date and time</strong> and <strong>Time zone</strong>. An update brings the new program, but cannot add the system files these three settings and a clock module need. The other clock settings work, and so does the time from the internet.</p>
+  <p>To add the files, run the setup script once from a computer on the same network, with SSH turned on and the player online:</p>
+  <pre><code>ssh -t nfcplayer.local 'sudo /opt/nfc-player/current/system/setup.sh'</code></pre>
+  <p>Then restart the Pi:</p>
+  <pre><code>ssh nfcplayer.local 'sudo reboot'</code></pre>
+  <p>If your user name on the Pi is not the same as on your computer, use <code>yourname@nfcplayer.local</code>. Card links, lists, settings and music are kept.</p>
+</div>
+
+<h3 id="manage">Manage music</h3>
+<p>Settings, then <strong>Manage music</strong>, deletes music without a computer or the web remote. Choose <strong>Albums</strong>, <strong>Artists</strong>, <strong>Lists</strong> or <strong>All songs</strong>; a section with nothing in it is left out.</p>
+<ul>
+  <li>Open an album, artist or list. The first line deletes all of it; below are its songs, and pushing on one deletes just that song. A list made on the web remote has no first line: deleting it is done on the web remote, and its songs stay in their albums.</li>
+  <li>In <strong>All songs</strong>, pushing on a song deletes it.</li>
+  <li>Every delete asks first, with <strong>Keep it</strong> chosen. Turn to <strong>Delete</strong> and push to go ahead. A deleted file cannot be brought back.</li>
+</ul>
+<div class="screens">
+  <figure><div class="lcd"><img src="manage.png" width="320" height="240" alt="Manage music: Albums, 7 albums; Artists, 5 artists; All songs, 24 songs; Back"></div><figcaption>Manage music.</figcaption></figure>
+  <figure><div class="lcd"><img src="manage-album.png" width="320" height="240" alt="Slow Rooms: Delete whole album, 5 songs; 1. Room One; 2. Room Two; 3. Room Three"></div><figcaption>An album: delete all of it, or one song.</figcaption></figure>
+  <figure><div class="lcd"><img src="manage-confirm.png" width="320" height="240" alt="Delete Slow Rooms? Keep it; Delete this album, this cannot be undone"></div><figcaption>Every delete asks first.</figcaption></figure>
+</div>
+
+<h2 id="music">Add music over USB</h2>
+<p>The quickest way to add a lot of music is to plug the player into a computer with a USB cable.</p>
+<div class="screens">
+  <figure><div class="lcd"><img src="usb-plugged.png" width="320" height="240" alt="Screen: Connected to a computer. Push the knob to transfer music. Back to keep listening."></div><figcaption>1. Plugged in. Push the knob.</figcaption></figure>
+  <figure><div class="lcd"><img src="usb-transfer.png" width="320" height="240" alt="Screen: Transfer mode. Copy music to the MUSIC drive, then eject it on your computer. Or hold the knob when finished."></div><figcaption>2. The <code>MUSIC</code> drive is on your computer.</figcaption></figure>
+</div>
+<ol class="steps">
+  <li>Plug the player into the computer. The screen says <strong>Connected to a computer</strong>. Push the knob. (Press back instead to keep listening.)</li>
+  <li>A drive called <code>MUSIC</code> appears on the computer. Copy albums onto it as <code>Artist/Album/tracks</code>, for example <code>Nina Simone/Pastel Blues/01 Be My Husband.flac</code>.</li>
+  <li>For a cover, put a <code>cover.jpg</code> in the album's folder. Without one, the cover stored inside the tracks is used.</li>
+  <li>Eject <code>MUSIC</code> on the computer. The player checks the drive and finds the new music. If the screen stays on <strong>Transfer mode</strong> after ejecting, hold the knob for a second.</li>
+</ol>
+<p>FLAC, MP3, AAC/M4A, Ogg, Opus, WAV and AIFF all play. The player cannot play music while the computer has the drive.</p>
+<div class="note">
+  <p><strong>Always eject before unplugging.</strong> If the cable comes out in the middle of a copy, the drive is repaired the next time the player starts, but the file that was being copied is lost.</p>
+</div>
+<p>Albums come from the tags inside the files, so a folder of mixed songs still sorts into its real albums. Files without tags use their folders: the folder is the album and the folder above it is the artist.</p>
+
+<h2 id="remote">Web remote</h2>
+<p>On any phone or computer on the same Wi-Fi, open <a href="http://nfcplayer.local"><code>http://nfcplayer.local</code></a>. Nothing needs installing. The page is the easiest way to look through your music, make lists and look after the drive; the knob and keys are for listening.</p>
+<figure><img class="shot" src="remote.png" width="1000" height="700" alt="The web remote on a computer: a sidebar with Now playing, Albums, Artists, Songs, the lists Road trip (with a chain mark) and Sunday morning, New list, Add music and Setup and tests; a line saying the card in the slot plays the album Small Hours, with an Unlink button; a grid of seven album covers with Small Hours outlined and marked with a chain; and a player bar at the bottom showing 0415 from Small Hours, playing from the card, with previous, pause, next, a position bar and volume"><figcaption>Albums, A to Z. The outlined cover is playing; the chain marks music a card is linked to.</figcaption></figure>
+
+<h3>Find and play</h3>
+<ul>
+  <li>The sidebar has <strong>Albums</strong>, <strong>Artists</strong> and <strong>Songs</strong>, then your lists. On a phone it opens from the <strong>☰</strong> button.</li>
+  <li>Type in <strong>Search</strong> to narrow down albums, artists or songs.</li>
+  <li>Click a cover to open the album or artist. Click a song to play from it, with or without a card in the slot. On a computer, the round button that appears over a cover plays it straight away.</li>
+  <li>The bar along the bottom shows what is playing, with previous, play/pause, next, volume and a position bar you can click or drag to jump within the song. It follows the knob and keys, and they follow it. Click the cover in the bar for <strong>Now playing</strong>.</li>
+  <li>The card still decides: putting a linked card in plays that card, and taking it out pauses whatever is playing. Playing something from the page does not move the place a card remembers.</li>
+</ul>
+<figure><img class="shot" src="remote-album.png" width="1000" height="700" alt="The album page for Small Hours by Mika Tane, 3 tracks: a large cover, a chain mark by the title, and the buttons Play, On the card in the slot, Unlink card, Add to list and Files; below, the tracks 0300, 0415 (playing, marked with moving bars) and 0530, each with a plus button"><figcaption>An album. The song playing has moving bars instead of its number.</figcaption></figure>
+
+<h3 id="lists">Make lists</h3>
+<p>A list is any songs you like, from any albums, in the order you choose. A card can play a list just like an album. Making a list never copies or moves music, so it takes no space on the drive.</p>
+<ol class="steps">
+  <li>Press <strong>+ New list</strong> in the sidebar, type a name and press <strong>Enter</strong>. Or start from the songs: see the next step.</li>
+  <li>Press <strong>+</strong> next to any song, or <strong>Add to list</strong> on an album, artist or list, then choose a list. To start a new one from those songs, type a name under the lists and press <strong>Create</strong>.</li>
+  <li>Open the list from the sidebar to play it, link it to a card, or put it in order.</li>
+</ol>
+<figure><img class="shot" src="remote-add-to-list.png" width="1000" height="700" alt="The Add 3 songs to a list box over the album Paper Lanterns: the lists Road trip (5 songs) and Sunday morning (3 songs), a New list name box with a Create button, and Cancel"><figcaption>Adding a whole album to a list.</figcaption></figure>
+<figure><img class="shot" src="remote-list.png" width="1000" height="700" alt="The list Road trip, 5 albums and 5 tracks, with a chain mark and the buttons Play, Link card, Add to list, Rename and Delete list; each song shows its album and has plus, up, down and remove buttons"><figcaption>A list. Each song shows the album it comes from.</figcaption></figure>
+<ul>
+  <li><strong>Reorder:</strong> on a computer, drag a song up or down. On a phone, use the <strong>⌃</strong> and <strong>⌄</strong> arrows.</li>
+  <li><strong>Remove a song</strong> from the list with <strong>✕</strong>. The song stays in your library.</li>
+  <li><strong>Rename</strong> or <strong>Delete list</strong> from the buttons at the top. A card linked to a list keeps working after a rename; after a delete it needs linking again.</li>
+  <li>If you delete a song's file, lists skip it.</li>
+</ul>
+<p>Lists live on the player itself, not on the <code>MUSIC</code> drive, so they do not show up when the drive is connected to a computer. A folder that holds songs from several albums also shows in the sidebar as a list, with a folder icon; it plays in file name order and is changed by changing the folder.</p>
+
+<h3>Link cards</h3>
+<ul>
+  <li>With a card in the slot, a line at the top of the page says what it plays, with an <strong>Unlink</strong> button.</li>
+  <li>Open any album, artist or list and press <strong>Link card</strong>. It starts playing, just as if you had used the knob. The button works only with a card in the slot.</li>
+  <li>A <strong>chain</strong> next to an album, artist or list means a card is linked to it. Hover over it to see <em>Linked to card</em>. It is only a reminder: you can still link the same music to other cards.</li>
+</ul>
+
+<h3>On a phone</h3>
+<div class="side">
+  <figure><img class="shot" src="remote-phone.png" width="390" height="844" alt="The web remote on a phone, Now playing: the card line at the top, a large cover, the song 0415 from Small Hours by Mika Tane, a position bar, large previous, pause and next buttons, a volume bar and the start of the track list; a small player bar at the bottom" style="max-width:300px"></figure>
+  <div>
+    <p>The same page fits a phone. The sidebar opens from <strong>☰</strong>, and the bar at the bottom keeps play/pause and next in reach.</p>
+    <p>Tap the bar for <strong>Now playing</strong>: big controls, volume, and the songs in what is playing. Tap a song to jump to it.</p>
+    <p>On an iPhone, <strong>Share → Add to Home Screen</strong> gives the remote its own icon.</p>
+  </div>
+</div>
+
+<h3>Add music from the page</h3>
+<p>Press <strong>Add music</strong> at the bottom of the sidebar.</p>
+<figure><img class="shot" src="remote-upload.png" width="1000" height="360" alt="The Add music page: a Put inside box, Choose folder and Choose files buttons, and the free space on the music drive"></figure>
+<ol class="steps">
+  <li>Press <strong>Choose folder</strong> and pick an album folder. It is copied with its name.</li>
+  <li>To file it under an artist, first type the artist in <strong>Put inside</strong>, for example <code>Nina Simone</code>. Picking a whole artist folder also works.</li>
+  <li>On an iPhone, which cannot pick folders, use <strong>Choose files</strong> and type the full folder in <strong>Put inside</strong>, for example <code>Nina Simone/Pastel Blues</code>.</li>
+  <li>Keep the page open until every file says <em>done</em>. The album appears under <strong>Albums</strong> a few seconds later.</li>
+</ol>
+<p>Music keeps playing during an upload. Only music and cover pictures are accepted. For a large collection, <a href="#music">USB</a> is much faster.</p>
+
+<h3>Delete music</h3>
+<ul>
+  <li>Open the album and press <strong>Files</strong> to see its files and their sizes.</li>
+  <li>Press <strong>Delete</strong> next to a file, or <strong>Delete whole album</strong>, and confirm.</li>
+  <li>A card linked to a deleted album stays linked to nothing; link it to something else. Deleted songs drop out of any list they were in.</li>
+</ul>
+<div class="note">
+  <p><strong>Deleting cannot be undone.</strong> There is no bin.</p>
+  <p><strong>The page has no password.</strong> Anyone on your Wi-Fi can open it, change what is playing, relink the card in the slot, and add or delete music. Use it on a home network you trust.</p>
+</div>
+
+<h2 id="setup">Setup page</h2>
+<p><strong>Setup and tests</strong>, at the bottom of the web remote's sidebar, opens <code>http://nfcplayer.local/setup</code>. You normally need it only once, after building the player, or when something seems wrong.</p>
+<div class="side">
+  <figure><img class="shot" src="setup-hardware.png" width="900" height="1012" alt="Setup page, Hardware section: Screen (2-inch colour LCD or 0.91-inch OLED), Screen orientation (Normal or Upside down), Knob (Clicky or Smooth optical), Knob direction (Reverse), and Save and Restart the player buttons"><figcaption>Choose the parts the player is built with, press <strong>Save</strong>, then <strong>Restart the player</strong>.</figcaption></figure>
+  <figure><img class="shot" src="setup-tests.png" width="900" height="1275" alt="Setup page, Tests section: Show test picture, Play test tone, buttons and knob indicators that light when pressed, the card currently in the slot, and a log of everything the player sees"><figcaption>Test each part. Buttons and knob light up as the player sees them.</figcaption></figure>
+</div>
+<ul>
+  <li><strong>Knob direction:</strong> tick <em>Reverse</em> if turning clockwise lowers the volume.</li>
+  <li><strong>Screen orientation:</strong> choose <em>Upside down</em> if the picture is the wrong way up.</li>
+  <li><strong>Screen test</strong> shows a test picture for 5 seconds. Check that the border reaches every edge.</li>
+  <li><strong>DAC test</strong> plays a quiet low tone in the left ear, then a higher one in the right. Plug in headphones or speakers first.</li>
+  <li><strong>NFC reader:</strong> put a card in and the page shows its number.</li>
+</ul>
+
+<h2 id="oled">Small OLED screen</h2>
+<p>A player built with the 0.91-inch OLED instead of the 2-inch colour screen works the same way, with a compact layout and no covers.</p>
+<div class="screens">
+  <figure><div class="oled"><img src="oled-logo.png" width="128" height="32" alt="OLED: card icon, NFC Player, Starting…"></div><figcaption>Starting.</figcaption></figure>
+  <figure><div class="oled"><img src="oled-idle.png" width="128" height="32" alt="OLED: Place a card to start playing"></div><figcaption>Ready.</figcaption></figure>
+  <figure><div class="oled"><img src="oled-playing.png" width="128" height="32" alt="OLED: track 0300, Small Hours, 0:17, progress bar, 0:20"></div><figcaption>Playing: track, album and time.</figcaption></figure>
+  <figure><div class="oled"><img src="oled-tracks.png" width="128" height="32" alt="OLED: track list with 1. 0300 highlighted, 2. 0415, 3. 0530"></div><figcaption>Track list.</figcaption></figure>
+</div>
+
+<h2 id="messages">Messages</h2>
+<div class="side">
+  <div>
+    <div class="table-wrap">
+    <table>
+      <tr><th>The screen says</th><th>What to do</th></tr>
+      <tr><td>Card not linked</td><td>Push the knob to choose what the card plays. If it adds <em>The music linked to this card is missing</em>, the album was deleted or moved; link the card again.</td></tr>
+      <tr><td>Card not linked: No music yet</td><td>Add music <a href="#music">over USB</a> or from the <a href="#remote">web remote</a>.</td></tr>
+      <tr><td>The music drive is connected to a computer</td><td>Eject <code>MUSIC</code> on the computer, then try again.</td></tr>
+      <tr><td>An upload from the web page is still running</td><td>Wait for the upload to finish.</td></tr>
+      <tr><td>Setup needed</td><td>That clock setting needs the setup script to be <a href="#clock-setup">run once more</a>. Push the knob or press back to leave the screen.</td></tr>
+      <tr><td>Wi-Fi setup did not work</td><td>The player could not start its setup network. Push the knob, wait a few seconds and try again. If it keeps happening, restart the player from the settings.</td></tr>
+      <tr><td>Something went wrong</td><td>Read the message under it. It clears after a few seconds. If it keeps coming back, see <a href="../index.html#trouble">troubleshooting</a> in the electronics guide.</td></tr>
+    </table>
+    </div>
+  </div>
+  <figure><div class="lcd"><img src="not-linked.png" width="320" height="240" alt="Screen: Card not linked. Push the knob to choose what it plays."></div><figcaption>A card with nothing linked, after pressing back on the linking screen.</figcaption></figure>
+</div>
+
+<h2 id="reference">Quick reference</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>You do</th><th>It does</th></tr>
+  <tr><td>Insert a new card</td><td>Asks what to link it to, then plays it.</td></tr>
+  <tr><td>Insert a linked card</td><td>Plays from where that card stopped, or from the beginning if the card is set to.</td></tr>
+  <tr><td>Remove the card</td><td>Pauses and remembers the place.</td></tr>
+  <tr><td>Turn the knob</td><td>Volume, or moves through a list.</td></tr>
+  <tr><td>Push the knob</td><td>Pause / resume, or choose.</td></tr>
+  <tr><td>Hold the knob (1 second)</td><td>Card menu. With no card: settings. In transfer mode: finish transferring.</td></tr>
+  <tr><td>Previous / next</td><td>Skip a track.</td></tr>
+  <tr><td>Hold previous / next</td><td>Rewind / fast-forward.</td></tr>
+  <tr><td>Back</td><td>Track list while playing; otherwise leaves a list or menu.</td></tr>
+  <tr><td>Hold back 2 seconds</td><td>Start from the first track.</td></tr>
+  <tr><td>Power</td><td>Standby; press again, or put a card in, to wake it at once.</td></tr>
+  <tr><td>Hold power 2 seconds</td><td>Turns off safely, ready to unplug; press power to turn on.</td></tr>
+</table>
+</div>
+
+<h3>In the simulator</h3>
+<p>Run the simulator (see <a href="../../index.html#simulator">Try it</a>) and open <code>http://localhost:8137</code>. The keyboard stands in for the controls:</p>
+<div class="table-wrap">
+<table>
+  <tr><th>Key</th><th>Control</th></tr>
+  <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Turn the knob (<kbd>Shift</kbd> for small steps). You can also scroll or drag on the knob.</td></tr>
+  <tr><td><kbd>Enter</kbd> / <kbd>M</kbd></td><td>Push / hold the knob</td></tr>
+  <tr><td><kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd></td><td>Previous, play/pause, next (hold <kbd>Z</kbd> or <kbd>C</kbd> to scan)</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>Back (hold 2 seconds to start from the first track)</td></tr>
+  <tr><td><kbd>1</kbd>–<kbd>4</kbd> / <kbd>0</kbd></td><td>Insert card 1–4 / remove the card</td></tr>
+  <tr><td>Wi-Fi signal buttons</td><td>Set the simulated signal, or switch Wi-Fi off. Connecting to a new network works too: open <code>http://localhost:8080</code> while the join screen is up. Any password works except <code>wrongpassword</code>.</td></tr>
+</table>
+</div>
+
+</main>
+</div>
+</body>
+</html>
