@@ -151,12 +151,13 @@
 </ul>
 
 <h2 id="status">Status</h2>
-<p>The electronics and software are done. The only step left is the case.</p>
+<p>The electronics, software and case are done: the player has been printed, built and tested as a whole.</p>
 <ul class="status">
-  <li class="done">The hardware has been built and tested on a real Pi: the DAC, NFC reader, knob, buttons, power key and light, and USB drive mode, along with setup and the web remote. The screen tested so far is the 0.91-inch SSD1306 OLED.</li>
-  <li class="todo">The 2-inch ST7789 SPI display has not yet been tried on the real Pi, only in the simulator.</li>
+  <li class="done">The hardware has been built and tested on a real Pi: the DAC, NFC reader, knob, buttons, power key and light, and USB drive mode, along with setup, the web remote and updates over Wi-Fi.</li>
+  <li class="done">Both screens work on the real Pi: the 0.91-inch SSD1306 OLED on the bench, and the 2-inch ST7789 SPI display in the case.</li>
+  <li class="done">The case has been printed and assembled with the 2-inch display, the Fermion EC11 encoder module, a printed knob and a printed front board, and tested again inside it.</li>
   <li class="done">The player logic, screens and web remote are also tested without the hardware, using a browser simulator.</li>
-  <li class="todo">The case is designed but not yet printed and assembled.</li>
+  <li class="todo">Joining a new Wi-Fi network from the player's settings has only been tried in the simulator, and the perfboard front board has not been built yet.</li>
 </ul>
 
 <h2 id="hardware">Hardware</h2>
@@ -167,7 +168,7 @@
   <tr><td>DAC</td><td>Raspberry Pi DAC Pro</td></tr>
   <tr><td>Display</td><td>2-inch ST7789 SPI LCD, 320×240</td></tr>
   <tr><td>NFC reader</td><td>PN532 over SPI, with NTAG215 cards</td></tr>
-  <tr><td>Knob</td><td>24-click rotary encoder with push switch</td></tr>
+  <tr><td>Knob</td><td>Rotary encoder with push switch: a 24-click encoder, or DFRobot's Fermion EC11 module</td></tr>
   <tr><td>Buttons</td><td>Five momentary push buttons: four for playback, one for power</td></tr>
   <tr><td>Power light</td><td>An LED on GPIO 22, lit from early in boot until the Pi has shut down</td></tr>
 </table>

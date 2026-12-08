@@ -38,9 +38,11 @@ The software is on the [Releases page](https://github.com/Niuslar/NFC-Music-Play
 
 ## Status
 
-The electronics and software are done and tested on a real Pi. The case is designed but not yet printed.
+The electronics, software and case are done: the player has been printed, built and tested as a whole.
 
-- Tested on the Pi: the DAC, NFC reader, knob, keys, power key and light, USB drive mode, setup and the web remote, with the 0.91-inch OLED as the screen. The 2-inch ST7789 screen and joining a new Wi-Fi network from the settings have so far been tried only in the simulator.
+- Tested on the Pi: the DAC, NFC reader, knob, keys, power key and light, USB drive mode, setup, the web remote and updates over Wi-Fi. Both screens work: the 0.91-inch OLED on the bench, and the 2-inch ST7789 screen in the case.
+- The case has been printed and assembled with the 2-inch screen, the Fermion EC11 encoder module, a printed knob, the card shim, the adjustable reader holder and a revision 4 front board with R5 and R6 fitted by hand. Everything was tested again inside it.
+- Not yet tried on real hardware: joining a new Wi-Fi network from the player's settings (only in the simulator), the perfboard front board, and the optional push-in plugs.
 - The case's printable parts, drawings and source files are in [NFC-Player-Case](NFC-Player-Case).
 
 ## Hardware
@@ -51,7 +53,7 @@ The electronics and software are done and tested on a real Pi. The case is desig
 | DAC | Raspberry Pi DAC Pro |
 | Display | 2-inch ST7789 SPI LCD, 320×240 (a 0.91-inch SSD1306 I2C OLED also works) |
 | NFC reader | PN532 over SPI, with NTAG215 cards |
-| Knob | 24-click rotary encoder with push switch |
+| Knob | Rotary encoder with push switch: a 24-click encoder, or DFRobot's Fermion EC11 module |
 | Keys | Five momentary push buttons: four for playback, one for power |
 | Power light | An LED on GPIO 22 |
 | Clock (optional) | Not needed: the player takes the time from the internet. A DS3231 or DS1307 real-time clock module on I2C keeps it without internet. Wired by hand; not part of the front board design |
