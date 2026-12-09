@@ -42,13 +42,34 @@ class Quadrature:
         return edges * self._scale
 
 
+class PushGuard:
+    """Pushing the knob rocks its shaft: turning is ignored while it is down and for a moment after it comes up."""
+
+    def __init__(self, settle_seconds: float = 0.3, clock=time.monotonic):
+        self.settle_seconds = settle_seconds
+        self._clock = clock
+        self._down = False
+        self._up_at = -1e9
+
+    def down(self) -> None:
+        self._down = True
+
+    def up(self) -> None:
+        self._down = False
+        self._up_at = self._clock()
+
+    def quiet(self) -> bool:
+        return self._down or self._clock() - self._up_at < self.settle_seconds
+
+
 class Encoder:
-    def __init__(self, event_queue, pin_a: int, pin_b: int, kind: str = "pec11", reverse: bool = False):
+    def __init__(self, event_queue, pin_a: int, pin_b: int, kind: str = "pec11", reverse: bool = False, guard: PushGuard | None = None):
         import lgpio
 
         ppr, pull_up, debounce = ENCODERS[kind]
         self.queue = event_queue
         self.decoder = Quadrature(ppr, reverse)
+        self.guard = guard
         self._lg, self._pins = lgpio, (pin_a, pin_b)
         self._chip = lgpio.gpiochip_open(0)
         flags = lgpio.SET_PULL_UP if pull_up else lgpio.SET_PULL_NONE
@@ -73,7 +94,7 @@ class Encoder:
         while True:
             time.sleep(0.02)
             counts = self.decoder.take()
-            if counts:
+            if counts and not (self.guard and self.guard.quiet()):
                 self.queue.put(ev.Rotate(counts))
 
 
@@ -91,7 +112,7 @@ class Buttons:
     send prev_hold / next_hold every scan_seconds while held, and nothing on release; a short press sends the plain name.
     """
 
-    def __init__(self, event_queue, knob_pin: int, buttons: dict[str, int], hold_seconds: float = 0.6, scan_seconds: float = 0.4):
+    def __init__(self, event_queue, knob_pin: int, buttons: dict[str, int], hold_seconds: float = 0.6, scan_seconds: float = 0.4, guard: PushGuard | None = None):
         from gpiozero import Button
 
         self.queue = event_queue
@@ -103,6 +124,9 @@ class Buttons:
                 b = Button(pin, pull_up=True, bounce_time=0.02, hold_time=scan_seconds if repeat else HOLD_SECONDS.get(name, hold_seconds), hold_repeat=repeat)
                 b.when_held = lambda name=name: self.held(name)
                 b.when_released = lambda name=name: self.released(name)
+                if name == "knob" and guard:
+                    b.when_pressed = guard.down
+                    b.when_released = lambda: (guard.up(), self.released("knob"))
             else:
                 b = Button(pin, pull_up=True, bounce_time=0.02)
                 b.when_pressed = lambda name=name: self.queue.put(ev.Press(name))

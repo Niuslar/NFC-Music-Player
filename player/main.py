@@ -186,16 +186,17 @@ def _attempt(status: dict, part: str, start):
 
 def start_hardware(events: queue.Queue, config: dict, status: dict):
     """Brings up every driver but the screen; returns (storage, nfc, keep). status gets each part's result."""
-    from .hw.inputs import Buttons, Encoder
+    from .hw.inputs import Buttons, Encoder, PushGuard
     from .hw.pn532 import CardWatcher
     from .hw.usb import UsbMonitor, UsbStorage
 
     nfc = _attempt(status, "nfc", lambda: CardWatcher(open_nfc(), events))
     if nfc is not None:
         nfc.start()
+    guard = PushGuard()  # the knob's push switch quiets its turning
     keep = [  # hold references so the callbacks stay registered
-        _attempt(status, "knob", lambda: Encoder(events, PINS["encoder_a"], PINS["encoder_b"], config["encoder"], config["encoder_reverse"])),
-        _attempt(status, "buttons", lambda: Buttons(events, PINS["knob_switch"], PINS["buttons"])),
+        _attempt(status, "knob", lambda: Encoder(events, PINS["encoder_a"], PINS["encoder_b"], config["encoder"], config["encoder_reverse"], guard)),
+        _attempt(status, "buttons", lambda: Buttons(events, PINS["knob_switch"], PINS["buttons"], guard=guard)),
     ]
     _attempt(status, "usb", lambda: UsbMonitor(events).start())
     return UsbStorage(), nfc, keep

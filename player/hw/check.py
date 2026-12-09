@@ -4,6 +4,7 @@
     python3 -m player.hw.check display     # test picture for 10 s, on the screen chosen in Setup
     python3 -m player.hw.check display --ssd1306   # ...or name the screen: --st7789 / --ssd1306
     python3 -m player.hw.check nfc         # prints card UIDs for 30 s
+    python3 -m player.hw.check nfc-sweep   # with a card in the slot: how often it reads at each radio setting
     python3 -m player.hw.check inputs      # prints knob and button events for 30 s
     python3 -m player.hw.check audio       # lists sound cards, then plays through MPD
     python3 -m player.hw.check usb         # shows what the USB port sees
@@ -47,21 +48,44 @@ def nfc(args) -> None:
     print(f"PN532 found, firmware {version}.{revision}. Hold a card to the reader...")
     last, end = "", time.monotonic() + 30
     while time.monotonic() < end:
-        uid = reader.read_uid() or ""
+        uid = reader.find_uid() or ""  # as the player reads, at each of its radio settings in turn
         if uid != last:
             print(f"card {uid}" if uid else "card removed", flush=True)
             last = uid
         time.sleep(0.2)
 
 
+def nfc_sweep(args) -> None:
+    from .pn532 import DEFAULT_RADIO, DRIVES, RX_GAINS
+
+    tries = 20
+    reader = open_nfc()
+    reader.begin()
+    uid = next((u for u in (reader.read_uid() for _ in range(25)) if u), None)
+    print(f"Card {uid}. Leave it where it is until the table is done." if uid else "No card read at the usual setting. Leave it in the slot; trying every setting anyway.")
+    gains = [g for g in RX_GAINS if g >= 33]
+    print(f"\nReads out of {tries}. Rows: transmitter drive. Columns: receiver gain. * is the usual setting.\n")
+    print("drive  " + "".join(f"{g:>7} dB" for g in gains))
+    for drive in DRIVES:
+        row = []
+        for gain in gains:
+            reader.set_radio(gain, drive)
+            got = sum(1 for _ in range(tries) if reader.read_uid())
+            row.append(f"{got:>9}{'*' if (gain, drive) == DEFAULT_RADIO else ' '} ")
+        print(f"{drive}/4    " + "".join(row), flush=True)
+    reader.set_radio(*DEFAULT_RADIO)
+    print("\nDo this for each card, with the reader where you mean to keep it.")
+
+
 def inputs(args) -> None:
-    from .inputs import Buttons, Encoder
+    from .inputs import Buttons, Encoder, PushGuard
 
     events: queue.Queue = queue.Queue()
     kind = "pec11" if "--pec11" in args else _config(args)["encoder"]
+    guard = PushGuard()
     _keep = (
-        Encoder(events, PINS["encoder_a"], PINS["encoder_b"], kind),
-        Buttons(events, PINS["knob_switch"], PINS["buttons"]),
+        Encoder(events, PINS["encoder_a"], PINS["encoder_b"], kind, guard=guard),
+        Buttons(events, PINS["knob_switch"], PINS["buttons"], guard=guard),
     )
     print(f"Encoder type {kind}. Turn the knob (clockwise should be positive), push it, hold it, press each button...")
     if kind == "pec11":
@@ -125,7 +149,7 @@ def clock(args) -> None:
     print("The internet has set the time since boot." if synced else "The internet has not set the time since boot.")
 
 
-CHECKS = {"display": display, "nfc": nfc, "inputs": inputs, "audio": audio, "usb": usb, "clock": clock}
+CHECKS = {"display": display, "nfc": nfc, "nfc-sweep": nfc_sweep, "inputs": inputs, "audio": audio, "usb": usb, "clock": clock}
 
 if __name__ == "__main__":
     name = sys.argv[1] if len(sys.argv) > 1 else ""
