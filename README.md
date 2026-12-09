@@ -8,7 +8,7 @@
 
 A tabletop music player where each album is a card. Put a card in the slot and its album plays; take it out and it pauses. It runs on a Raspberry Pi Zero 2 W with a proper DAC, a small screen, a knob and four keys, and keeps a whole music collection on its own SD card. Everything you need to build one is here: the software, the wiring, a 3D-printed case and the circuit board behind its keys.
 
-![Render of the case design: a wood-grain box with a black front and a black back, a stainless power key lit green, four silver keys marked previous, play/pause, next and back, a screen and an aluminium knob, five cards in a tray on the lid and one card standing in a slot](NFC-Player-Case/NFC-Player-Render.png)
+![Render of the case design: an orange box with a black front and a black back, a stainless power key lit green, four silver keys marked previous, play/pause, next and back, a screen and a silver knob, five cards in a tray on the lid and one card standing in a slot](NFC-Player-Case/NFC-Player-Render.png)
 
 *Render of the case design, made from the same model as its printable parts. The case has not been printed yet.*
 
