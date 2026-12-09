@@ -17,7 +17,7 @@ To take a part off, pull its plugs straight out. A small flat screwdriver fits t
 | `lid-plug.stl` | 4 | the lid's low-profile M3 × 6 screws. The head sits in the screw recess, 0.2 mm below the top |
 | `floor-plug.stl` | 4 | the M3 × 6 screws and washers of the reader holder (2) and the screen bracket (2) |
 | `board-plug.stl` | 4 | the front board's M2 × 6 screws |
-| `pi-stand-front.stl` | 2 | with the next three, the Pi's standoffs and all eight M2.5 screws |
+| `pi-stand-front.stl` | 2 | with the next three, the Pi's four M2.5 × 12 screws and their nuts |
 | `pi-stand-rear.stl` | 2 | |
 | `pi-dac-spacer.stl` | 4 | |
 | `dac-stand.stl` | 2 | nothing: these are new supports under the DAC's sockets |
@@ -41,8 +41,8 @@ The plugs still need the bought parts that are not screws: the nuts on the encod
 - **Screen bracket:** a plug does not clamp as hard as a screw and washer. Push the bracket forward until the glass touches the panel, then press the two plugs home. The foam pad under the lid keeps the bracket in place.
 - **Front board:** lay the panel, carrier, spacer and board together as the assembly guide describes. Then push a board plug through each corner hole from the back of the board, until it reaches the panel.
 - **Pi and DAC:**
-  1. Press a `pi-stand-front` into the front of each floor slot, with its long bar pointing forward, and a `pi-stand-rear` into the back of each slot. Each bar runs to the end of its slot. This holds the stack where it belongs, with the DAC's rear edge just short of the rear panel, and an RCA plug pushed in cannot slide the stack forward.
-  2. Lay the Pi on the stands so their pins go through its four holes.
+  1. From under the case, push a `pi-stand-front` up into the front of each slot, with its long bar pointing forward, and a `pi-stand-rear` into the back of each slot, until the flange at the bottom of each stops against the floor. Each bar fills its slot up through the Pi's rail, and runs to the end of the slot. This holds the stack where it belongs, with the DAC's rear edge just short of the rear panel, and an RCA plug pushed in cannot slide the stack forward.
+  2. Lay the Pi on the rails so the stands' pins go through its four holes.
   3. Press a `pi-dac-spacer` onto each pin that sticks up through the Pi.
   4. Push a `dac-stand`'s pin up into each of the DAC's two rear holes. The ribs hold it there.
   5. Plug the DAC onto the Pi. The spacers' pins go through its front holes. The rear stands rest on the floor under the RCA sockets, so plugging in a cable does not bend the DAC on its header.
